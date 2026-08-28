@@ -1,0 +1,301 @@
+# -*- coding: utf-8 -*-
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+
+class PfMember(models.Model):
+    """A provident-fund account, one per participating employee.
+
+    Members are identified by a unique ``member_code`` rather than a link to an
+    ``hr.employee`` record, so the application stays portable across the
+    organisation's separate Odoo instances. A payroll instance can push
+    contributions by matching on this code.
+    """
+    _name = 'pf.member'
+    _description = 'PF Member'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _order = 'member_code'
+
+    member_code = fields.Char(
+        string='Member Code', required=True, copy=False, index=True,
+        default=lambda self: ('New'), tracking=True,
+        help='Unique identifier used to map this member to payroll data '
+             'coming from another instance.')
+    name = fields.Char(required=True, tracking=True)
+    designation = fields.Char(tracking=True)
+    department = fields.Char(tracking=True)
+    date_of_joining = fields.Date(
+        string='Date of Joining', tracking=True,
+        help='Organisation joining date. Drives the settlement tenure.')
+    pf_start_date = fields.Date(string='PF Start Date', tracking=True)
+    state = fields.Selection(
+        [('draft', 'Draft'),
+         ('active', 'Active'),
+         ('settled', 'Settled'),
+         ('left', 'Left')],
+        default='draft', required=True, tracking=True)
+
+    contribution_rate = fields.Float(
+        string='Employee Rate (%)',
+        default=lambda self: self._default_rate('employee_rate', 10.0),
+        help='Employee monthly contribution as a percentage of basic salary.')
+    employer_rate = fields.Float(
+        string='Employer Rate (%)',
+        default=lambda self: self._default_rate('employer_rate', 10.0),
+        help='Employer monthly contribution as a percentage of basic salary.')
+
+    opening_date = fields.Date(
+        string='Opening As-of Date',
+        help='Date the opening balances are stated as of.')
+    opening_balance_own = fields.Monetary(string='Opening Own Balance')
+    opening_balance_employer = fields.Monetary(string='Opening Employer Balance')
+
+    currency_id = fields.Many2one(
+        'res.currency', default=lambda self: self.env.company.currency_id)
+    company_id = fields.Many2one(
+        'res.company', default=lambda self: self.env.company)
+
+    transaction_ids = fields.One2many('pf.transaction', 'member_id')
+    year_ids = fields.One2many('pf.member.year', 'member_id')
+    withdrawal_ids = fields.One2many('pf.withdrawal', 'member_id')
+    settlement_id = fields.Many2one('pf.settlement', copy=False)
+
+    transaction_count = fields.Integer(compute='_compute_counts')
+    withdrawal_count = fields.Integer(compute='_compute_counts')
+
+    # --- balances (stored so they can be listed / filtered / summed) ---
+    contrib_own = fields.Monetary(compute='_compute_balances', store=True)
+    contrib_employer = fields.Monetary(compute='_compute_balances', store=True)
+    total_own = fields.Monetary(
+        string='Total Own', compute='_compute_balances', store=True)
+    total_employer = fields.Monetary(
+        string='Total Employer', compute='_compute_balances', store=True)
+    total_profit = fields.Monetary(
+        string='Total Profit', compute='_compute_balances', store=True)
+    total_withdrawal = fields.Monetary(
+        string='Total Withdrawn', compute='_compute_balances', store=True)
+    current_balance = fields.Monetary(
+        string='Current Balance', compute='_compute_balances', store=True)
+    tenure_years = fields.Float(
+        string='Tenure (years)', compute='_compute_tenure')
+
+    _sql_constraints = [
+        ('member_code_uniq', 'unique(member_code, company_id)',
+         'The member code must be unique.'),
+    ]
+
+    @api.model
+    def _default_rate(self, key, fallback):
+        return float(self.env['ir.config_parameter'].sudo().get_param(
+            'legh_provident_fund.%s' % key, fallback))
+
+    @api.depends('transaction_ids.state', 'transaction_ids.own_amount',
+                 'transaction_ids.employer_amount',
+                 'transaction_ids.profit_amount',
+                 'transaction_ids.withdrawal_amount')
+    def _compute_balances(self):
+        """Balances derive purely from posted transactions.
+
+        The opening balance is itself an ``opening`` transaction (created on
+        activation), so ``total_own`` / ``total_employer`` already include it.
+        """
+        for member in self:
+            posted = member.transaction_ids.filtered(
+                lambda t: t.state == 'posted')
+            member.total_own = sum(posted.mapped('own_amount'))
+            member.total_employer = sum(posted.mapped('employer_amount'))
+            member.contrib_own = sum(posted.filtered(
+                lambda t: t.entry_type == 'contribution').mapped('own_amount'))
+            member.contrib_employer = sum(posted.filtered(
+                lambda t: t.entry_type == 'contribution').mapped(
+                    'employer_amount'))
+            member.total_profit = sum(posted.mapped('profit_amount'))
+            member.total_withdrawal = sum(posted.mapped('withdrawal_amount'))
+            member.current_balance = (
+                member.total_own + member.total_employer
+                + member.total_profit - member.total_withdrawal)
+
+    @api.depends('transaction_ids', 'withdrawal_ids')
+    def _compute_counts(self):
+        for member in self:
+            member.transaction_count = len(member.transaction_ids)
+            member.withdrawal_count = len(member.withdrawal_ids)
+
+    @api.depends('date_of_joining', 'pf_start_date', 'state',
+                 'settlement_id.settlement_date')
+    def _compute_tenure(self):
+        for member in self:
+            member.tenure_years = member._tenure_on(
+                fields.Date.context_today(self))
+
+    def _tenure_on(self, end_date):
+        """Years of service between joining and ``end_date`` (settlement date)."""
+        self.ensure_one()
+        start = self.date_of_joining or self.pf_start_date
+        if not start or not end_date:
+            return 0.0
+        if self.settlement_id and self.settlement_id.settlement_date:
+            end_date = self.settlement_id.settlement_date
+        return round((end_date - start).days / 365.25, 2)
+
+    # --- lifecycle ---
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get('member_code') or vals['member_code'] == 'New':
+                vals['member_code'] = self.env['ir.sequence'].next_by_code(
+                    'pf.member') or 'New'
+        return super().create(vals_list)
+
+    def action_activate(self):
+        for member in self:
+            if member.state != 'draft':
+                continue
+            member._create_opening_transaction()
+            member.state = 'active'
+            member._rebuild_years()
+        return True
+
+    def _create_opening_transaction(self):
+        """Materialise the opening balances as a single ``opening`` entry."""
+        self.ensure_one()
+        if not (self.opening_balance_own or self.opening_balance_employer):
+            return
+        Txn = self.env['pf.transaction']
+        if Txn.search_count([
+            ('member_id', '=', self.id), ('entry_type', '=', 'opening')]):
+            return
+        date = (self.opening_date or self.pf_start_date
+                or self.date_of_joining or fields.Date.context_today(self))
+        Txn.create({
+            'member_id': self.id,
+            'date': date,
+            'entry_type': 'opening',
+            'own_amount': self.opening_balance_own,
+            'employer_amount': self.opening_balance_employer,
+            'description': 'Opening balance',
+            'source_ref': 'OPENING',
+        })
+
+    def action_set_left(self):
+        self.write({'state': 'left'})
+
+    def action_reset_draft(self):
+        self.write({'state': 'draft'})
+
+    def action_rebuild_ledger(self):
+        self._rebuild_years()
+        return True
+
+    def _opening_balance_for(self, fy):
+        """Balance a member carries into fiscal year ``fy``.
+
+        Everything posted before the year starts, plus any ``opening`` entry
+        dated within the year (opening always counts as pre-year money).
+        """
+        self.ensure_one()
+        posted = self.transaction_ids.filtered(lambda t: t.state == 'posted')
+        carried = posted.filtered(lambda t: (
+            t.date < fy.date_start
+            or (t.entry_type == 'opening'
+                and fy.date_start <= t.date <= fy.date_end)))
+        return sum(t.own_amount + t.employer_amount + t.profit_amount
+                   - t.withdrawal_amount for t in carried)
+
+    def _rebuild_years(self):
+        """Rebuild the per-year ledger statement rows from transactions."""
+        MemberYear = self.env['pf.member.year']
+        FiscalYear = self.env['pf.fiscal.year']
+        for member in self:
+            member.year_ids.unlink()
+            posted = member.transaction_ids.filtered(
+                lambda t: t.state == 'posted')
+            fys = FiscalYear.search([], order='date_start')
+            relevant = fys.filtered(lambda fy: any(
+                fy.date_start <= t.date <= fy.date_end for t in posted))
+            for fy in relevant:
+                # movements exclude the opening entry (it is pre-year money)
+                year_txns = posted.filtered(lambda t: (
+                    fy.date_start <= t.date <= fy.date_end
+                    and t.entry_type != 'opening'))
+                own = sum(year_txns.mapped('own_amount'))
+                emp = sum(year_txns.mapped('employer_amount'))
+                profit = sum(year_txns.mapped('profit_amount'))
+                wd = sum(year_txns.mapped('withdrawal_amount'))
+                opening_bal = member._opening_balance_for(fy)
+                closing = opening_bal + own + emp + profit - wd
+                MemberYear.create({
+                    'member_id': member.id,
+                    'fiscal_year_id': fy.id,
+                    'opening_balance': opening_bal,
+                    'own_contribution': own,
+                    'employer_contribution': emp,
+                    'profit': profit,
+                    'withdrawal': wd,
+                    'closing_balance': closing,
+                })
+        return True
+
+    def action_open_transactions(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Transactions',
+            'res_model': 'pf.transaction',
+            'view_mode': 'list,form',
+            'domain': [('member_id', '=', self.id)],
+            'context': {'default_member_id': self.id},
+        }
+
+    def action_open_withdrawals(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Withdrawals',
+            'res_model': 'pf.withdrawal',
+            'view_mode': 'list,form',
+            'domain': [('member_id', '=', self.id)],
+            'context': {'default_member_id': self.id},
+        }
+
+    def action_open_settlement(self):
+        self.ensure_one()
+        if self.settlement_id:
+            return {
+                'type': 'ir.actions.act_window',
+                'res_model': 'pf.settlement',
+                'res_id': self.settlement_id.id,
+                'view_mode': 'form',
+            }
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Settle PF',
+            'res_model': 'pf.settlement',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {'default_member_id': self.id},
+        }
+
+    def _post_contribution(self, date, basic, own_amount, employer_amount,
+                           source_ref=False, description=False):
+        """Create a posted contribution transaction (idempotent on source_ref)."""
+        self.ensure_one()
+        Txn = self.env['pf.transaction']
+        if source_ref:
+            existing = Txn.search([
+                ('member_id', '=', self.id),
+                ('source_ref', '=', source_ref),
+                ('entry_type', '=', 'contribution'),
+            ], limit=1)
+            if existing:
+                return existing
+        return Txn.create({
+            'member_id': self.id,
+            'date': date,
+            'entry_type': 'contribution',
+            'basic_salary': basic,
+            'own_amount': own_amount,
+            'employer_amount': employer_amount,
+            'source_ref': source_ref or False,
+            'description': description or 'Monthly contribution',
+        })

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_member_year_list" model="ir.ui.view">
+        <field name="name">pf.member.year.list</field>
+        <field name="model">pf.member.year</field>
+        <field name="arch" type="xml">
+            <list string="PF Yearly Ledger" create="false">
+                <field name="member_code"/>
+                <field name="member_id"/>
+                <field name="designation" optional="show"/>
+                <field name="fiscal_year_id"/>
+                <field name="opening_balance" sum="Opening"/>
+                <field name="own_contribution" sum="Own"/>
+                <field name="employer_contribution" sum="Employer"/>
+                <field name="profit" sum="Profit"/>
+                <field name="withdrawal" sum="Withdrawn"/>
+                <field name="closing_balance" sum="Closing"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_member_year_pivot" model="ir.ui.view">
+        <field name="name">pf.member.year.pivot</field>
+        <field name="model">pf.member.year</field>
+        <field name="arch" type="xml">
+            <pivot string="PF Ledger">
+                <field name="member_id" type="row"/>
+                <field name="fiscal_year_id" type="col"/>
+                <field name="closing_balance" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_pf_member_year_search" model="ir.ui.view">
+        <field name="name">pf.member.year.search</field>
+        <field name="model">pf.member.year</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="member_code"/>
+                <field name="fiscal_year_id"/>
+                <group>
+                    <filter name="group_member" string="Member"
+                            context="{'group_by': 'member_id'}"/>
+                    <filter name="group_year" string="Fiscal Year"
+                            context="{'group_by': 'fiscal_year_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pf_member_year" model="ir.actions.act_window">
+        <field name="name">Yearly Ledger</field>
+        <field name="res_model">pf.member.year</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="context">{'search_default_group_member': 1}</field>
+    </record>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_pf_member" model="ir.sequence">
+        <field name="name">PF Member Code</field>
+        <field name="code">pf.member</field>
+        <field name="prefix">PF</field>
+        <field name="padding">5</field>
+        <field name="number_next">1</field>
+        <field name="number_increment">1</field>
+    </record>
+
+    <record id="seq_pf_withdrawal" model="ir.sequence">
+        <field name="name">PF Withdrawal</field>
+        <field name="code">pf.withdrawal</field>
+        <field name="prefix">PF/WD/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <record id="seq_pf_settlement" model="ir.sequence">
+        <field name="name">PF Settlement</field>
+        <field name="code">pf.settlement</field>
+        <field name="prefix">PF/ST/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

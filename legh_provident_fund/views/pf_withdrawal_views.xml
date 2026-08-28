@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_withdrawal_list" model="ir.ui.view">
+        <field name="name">pf.withdrawal.list</field>
+        <field name="model">pf.withdrawal</field>
+        <field name="arch" type="xml">
+            <list string="PF Withdrawals">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="amount" sum="Total"/>
+                <field name="reason"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'paid'"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_withdrawal_form" model="ir.ui.view">
+        <field name="name">pf.withdrawal.form</field>
+        <field name="model">pf.withdrawal</field>
+        <field name="arch" type="xml">
+            <form string="PF Withdrawal">
+                <header>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_pay" type="object" string="Pay"
+                            class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="member_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="reason" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="current_balance"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pf_withdrawal" model="ir.actions.act_window">
+        <field name="name">Withdrawals</field>
+        <field name="res_model">pf.withdrawal</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

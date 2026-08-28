@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pf_root" name="Provident Fund"
+              groups="group_pf_user" sequence="90"/>
+
+    <menuitem id="menu_pf_members" name="Members" parent="menu_pf_root"
+              action="action_pf_member" sequence="10"/>
+
+    <menuitem id="menu_pf_operations" name="Operations" parent="menu_pf_root"
+              sequence="20"/>
+    <menuitem id="menu_pf_transactions" name="Contributions"
+              parent="menu_pf_operations" action="action_pf_transaction"
+              sequence="10"/>
+    <menuitem id="menu_pf_import" name="Import Contributions"
+              parent="menu_pf_operations" action="action_pf_contribution_import"
+              sequence="20"/>
+    <menuitem id="menu_pf_withdrawals" name="Withdrawals"
+              parent="menu_pf_operations" action="action_pf_withdrawal"
+              sequence="30"/>
+    <menuitem id="menu_pf_profit_run" name="Generate Profit"
+              parent="menu_pf_operations" action="action_pf_profit_run"
+              groups="group_pf_manager" sequence="40"/>
+    <menuitem id="menu_pf_settlements" name="Settlements"
+              parent="menu_pf_operations" action="action_pf_settlement"
+              sequence="50"/>
+
+    <menuitem id="menu_pf_reporting" name="Reporting" parent="menu_pf_root"
+              sequence="30"/>
+    <menuitem id="menu_pf_yearly_ledger" name="Yearly Ledger"
+              parent="menu_pf_reporting" action="action_pf_member_year"
+              sequence="10"/>
+
+    <menuitem id="menu_pf_config" name="Configuration" parent="menu_pf_root"
+              groups="group_pf_manager" sequence="40"/>
+    <menuitem id="menu_pf_fiscal_years" name="Fiscal Years"
+              parent="menu_pf_config" action="action_pf_fiscal_year"
+              sequence="10"/>
+    <menuitem id="menu_pf_settlement_schemes" name="Settlement Schemes"
+              parent="menu_pf_config" action="action_pf_settlement_scheme"
+              sequence="20"/>
+    <menuitem id="menu_pf_settings" name="Settings"
+              parent="menu_pf_config" action="action_pf_config_settings"
+              sequence="30"/>
+</odoo>

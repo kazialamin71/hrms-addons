@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_member_list" model="ir.ui.view">
+        <field name="name">pf.member.list</field>
+        <field name="model">pf.member</field>
+        <field name="arch" type="xml">
+            <list string="PF Members">
+                <field name="member_code"/>
+                <field name="name"/>
+                <field name="designation"/>
+                <field name="department"/>
+                <field name="date_of_joining"/>
+                <field name="total_own" sum="Total Own"/>
+                <field name="total_employer" sum="Total Employer"/>
+                <field name="total_profit" sum="Total Profit"/>
+                <field name="total_withdrawal" sum="Total Withdrawn"/>
+                <field name="current_balance" sum="Total Balance"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'"
+                       decoration-muted="state == 'settled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_member_form" model="ir.ui.view">
+        <field name="name">pf.member.form</field>
+        <field name="model">pf.member</field>
+        <field name="arch" type="xml">
+            <form string="PF Member">
+                <header>
+                    <button name="action_activate" type="object" string="Activate"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_open_settlement" type="object"
+                            string="Settle PF" class="btn-primary"
+                            invisible="state != 'active'"/>
+                    <button name="action_rebuild_ledger" type="object"
+                            string="Rebuild Ledger"/>
+                    <button name="action_set_left" type="object" string="Mark Left"
+                            invisible="state not in ('active',)"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state != 'active'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,active,settled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_transactions" type="object"
+                                class="oe_stat_button" icon="fa-list">
+                            <field name="transaction_count" widget="statinfo"
+                                   string="Transactions"/>
+                        </button>
+                        <button name="action_open_withdrawals" type="object"
+                                class="oe_stat_button" icon="fa-money">
+                            <field name="withdrawal_count" widget="statinfo"
+                                   string="Withdrawals"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Employee name"/></h1>
+                        <label for="member_code"/>
+                        <h2><field name="member_code" readonly="1"/></h2>
+                    </div>
+                    <group>
+                        <group string="Employee">
+                            <field name="designation"/>
+                            <field name="department"/>
+                            <field name="date_of_joining"/>
+                            <field name="pf_start_date"/>
+                            <field name="tenure_years"/>
+                        </group>
+                        <group string="PF Setup">
+                            <field name="contribution_rate"/>
+                            <field name="employer_rate"/>
+                            <field name="opening_date"/>
+                            <field name="opening_balance_own"/>
+                            <field name="opening_balance_employer"/>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                        </group>
+                    </group>
+                    <group string="Balances">
+                        <group>
+                            <field name="total_own"/>
+                            <field name="total_employer"/>
+                            <field name="total_profit"/>
+                        </group>
+                        <group>
+                            <field name="total_withdrawal"/>
+                            <field name="current_balance"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Yearly Ledger" name="ledger">
+                            <field name="year_ids" readonly="1">
+                                <list>
+                                    <field name="fiscal_year_id"/>
+                                    <field name="opening_balance"/>
+                                    <field name="own_contribution"/>
+                                    <field name="employer_contribution"/>
+                                    <field name="profit"/>
+                                    <field name="withdrawal"/>
+                                    <field name="closing_balance"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Transactions" name="transactions">
+                            <field name="transaction_ids">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="entry_type"/>
+                                    <field name="basic_salary"/>
+                                    <field name="own_amount"/>
+                                    <field name="employer_amount"/>
+                                    <field name="profit_amount"/>
+                                    <field name="withdrawal_amount"/>
+                                    <field name="description"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pf_member_search" model="ir.ui.view">
+        <field name="name">pf.member.search</field>
+        <field name="model">pf.member</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_code"/>
+                <field name="name"/>
+                <field name="designation"/>
+                <field name="department"/>
+                <filter name="active_members" string="Active"
+                        domain="[('state', '=', 'active')]"/>
+                <filter name="settled" string="Settled"
+                        domain="[('state', '=', 'settled')]"/>
+                <group>
+                    <filter name="group_state" string="Status"
+                            context="{'group_by': 'state'}"/>
+                    <filter name="group_department" string="Department"
+                            context="{'group_by': 'department'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pf_member" model="ir.actions.act_window">
+        <field name="name">PF Members</field>
+        <field name="res_model">pf.member</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active_members': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a PF member</p>
+            <p>Each member is a provident-fund account identified by a unique code.</p>
+        </field>
+    </record>
+</odoo>

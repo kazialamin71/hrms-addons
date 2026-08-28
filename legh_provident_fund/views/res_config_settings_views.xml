@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_pf" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pf</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="80"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Provident Fund" string="Provident Fund"
+                     name="legh_provident_fund"
+                     groups="legh_provident_fund.group_pf_manager">
+                    <block title="Contribution Defaults"
+                           name="pf_contribution_container">
+                        <setting string="Employee Rate (%)"
+                                 help="Default employee monthly contribution rate.">
+                            <field name="pf_employee_rate"/>
+                        </setting>
+                        <setting string="Employer Rate (%)"
+                                 help="Default employer monthly contribution rate.">
+                            <field name="pf_employer_rate"/>
+                        </setting>
+                        <setting string="Default Profit Rate (%)"
+                                 help="Pre-fills the profit rate on new fiscal years and the profit run. Always editable.">
+                            <field name="pf_default_profit_rate"/>
+                        </setting>
+                    </block>
+                    <block title="Fiscal Year &amp; Settlement"
+                           name="pf_year_container">
+                        <setting string="Fiscal Year Start Month"
+                                 help="Month the PF fiscal year begins (7 = July).">
+                            <field name="pf_fiscal_year_start_month"/>
+                        </setting>
+                        <setting string="Settlement Minimum Tenure (years)"
+                                 help="Below this tenure, settlement defaults to the Own Contribution Only scheme.">
+                            <field name="pf_settlement_min_years"/>
+                        </setting>
+                    </block>
+                    <block title="Payroll Integration (inbound API)"
+                           name="pf_api_container">
+                        <setting string="Inbound API Token"
+                                 help="Shared secret a payroll instance must send to POST /pf/api/contributions. Leave empty to disable the endpoint.">
+                            <field name="pf_api_token" password="True"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pf_config_settings" model="ir.actions.act_window">
+        <field name="name">PF Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+        <field name="context">{'module': 'legh_provident_fund'}</field>
+    </record>
+</odoo>

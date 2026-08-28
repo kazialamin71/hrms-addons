@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="pf_scheme_own_only" model="pf.settlement.scheme">
+        <field name="name">Own Contribution Only (tenure &lt; 3 yrs)</field>
+        <field name="sequence">10</field>
+        <field name="own_pct">100.0</field>
+        <field name="employer_pct">0.0</field>
+        <field name="profit_pct">100.0</field>
+        <field name="min_tenure_years">0.0</field>
+        <field name="note">Employer share forfeited. Default when tenure is below the configured threshold.</field>
+    </record>
+
+    <record id="pf_scheme_75" model="pf.settlement.scheme">
+        <field name="name">75% of Both</field>
+        <field name="sequence">20</field>
+        <field name="own_pct">75.0</field>
+        <field name="employer_pct">75.0</field>
+        <field name="profit_pct">75.0</field>
+        <field name="min_tenure_years">3.0</field>
+        <field name="note">Pays 75% of the combined corpus (both contributions of 100 pay 75).</field>
+    </record>
+
+    <record id="pf_scheme_full" model="pf.settlement.scheme">
+        <field name="name">100% Full Settlement</field>
+        <field name="sequence">30</field>
+        <field name="own_pct">100.0</field>
+        <field name="employer_pct">100.0</field>
+        <field name="profit_pct">100.0</field>
+        <field name="min_tenure_years">3.0</field>
+        <field name="note">Full payout of own + employer + profit.</field>
+    </record>
+</odoo>

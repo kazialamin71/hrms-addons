@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_transaction_list" model="ir.ui.view">
+        <field name="name">pf.transaction.list</field>
+        <field name="model">pf.transaction</field>
+        <field name="arch" type="xml">
+            <list string="PF Transactions" editable="bottom">
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="member_code" optional="hide"/>
+                <field name="fiscal_year_id" optional="show"/>
+                <field name="entry_type"/>
+                <field name="basic_salary" optional="hide"/>
+                <field name="own_amount" sum="Own"/>
+                <field name="employer_amount" sum="Employer"/>
+                <field name="profit_amount" sum="Profit"/>
+                <field name="withdrawal_amount" sum="Withdrawn"/>
+                <field name="description"/>
+                <field name="source_ref" optional="hide"/>
+                <field name="state"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_transaction_form" model="ir.ui.view">
+        <field name="name">pf.transaction.form</field>
+        <field name="model">pf.transaction</field>
+        <field name="arch" type="xml">
+            <form string="PF Transaction">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="member_id"/>
+                            <field name="date"/>
+                            <field name="fiscal_year_id" readonly="1"/>
+                            <field name="entry_type"/>
+                            <field name="state"/>
+                        </group>
+                        <group>
+                            <field name="basic_salary"/>
+                            <field name="own_amount"/>
+                            <field name="employer_amount"/>
+                            <field name="profit_amount"/>
+                            <field name="withdrawal_amount"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description"/>
+                        <field name="source_ref"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pf_transaction_search" model="ir.ui.view">
+        <field name="name">pf.transaction.search</field>
+        <field name="model">pf.transaction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="member_code"/>
+                <field name="fiscal_year_id"/>
+                <filter name="contribution" string="Contributions"
+                        domain="[('entry_type', '=', 'contribution')]"/>
+                <filter name="profit" string="Profit"
+                        domain="[('entry_type', '=', 'profit')]"/>
+                <filter name="withdrawal" string="Withdrawals"
+                        domain="[('entry_type', 'in', ('withdrawal', 'settlement'))]"/>
+                <group>
+                    <filter name="group_member" string="Member"
+                            context="{'group_by': 'member_id'}"/>
+                    <filter name="group_year" string="Fiscal Year"
+                            context="{'group_by': 'fiscal_year_id'}"/>
+                    <filter name="group_type" string="Type"
+                            context="{'group_by': 'entry_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pf_transaction" model="ir.actions.act_window">
+        <field name="name">Transactions</field>
+        <field name="res_model">pf.transaction</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

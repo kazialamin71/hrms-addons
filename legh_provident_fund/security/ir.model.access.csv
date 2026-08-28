@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_pf_member_user,pf.member.user,model_pf_member,group_pf_user,1,1,1,0
+access_pf_member_manager,pf.member.manager,model_pf_member,group_pf_manager,1,1,1,1
+access_pf_transaction_user,pf.transaction.user,model_pf_transaction,group_pf_user,1,1,1,0
+access_pf_transaction_manager,pf.transaction.manager,model_pf_transaction,group_pf_manager,1,1,1,1
+access_pf_fiscal_year_user,pf.fiscal.year.user,model_pf_fiscal_year,group_pf_user,1,0,0,0
+access_pf_fiscal_year_manager,pf.fiscal.year.manager,model_pf_fiscal_year,group_pf_manager,1,1,1,1
+access_pf_member_year_user,pf.member.year.user,model_pf_member_year,group_pf_user,1,0,0,0
+access_pf_member_year_manager,pf.member.year.manager,model_pf_member_year,group_pf_manager,1,1,1,1
+access_pf_withdrawal_user,pf.withdrawal.user,model_pf_withdrawal,group_pf_user,1,1,1,0
+access_pf_withdrawal_manager,pf.withdrawal.manager,model_pf_withdrawal,group_pf_manager,1,1,1,1
+access_pf_settlement_user,pf.settlement.user,model_pf_settlement,group_pf_user,1,1,1,0
+access_pf_settlement_manager,pf.settlement.manager,model_pf_settlement,group_pf_manager,1,1,1,1
+access_pf_settlement_scheme_user,pf.settlement.scheme.user,model_pf_settlement_scheme,group_pf_user,1,0,0,0
+access_pf_settlement_scheme_manager,pf.settlement.scheme.manager,model_pf_settlement_scheme,group_pf_manager,1,1,1,1
+access_pf_profit_run_manager,pf.profit.run.manager,model_pf_profit_run,group_pf_manager,1,1,1,1
+access_pf_contribution_import_user,pf.contribution.import.user,model_pf_contribution_import,group_pf_user,1,1,1,1

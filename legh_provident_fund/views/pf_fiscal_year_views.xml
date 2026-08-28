@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_fiscal_year_list" model="ir.ui.view">
+        <field name="name">pf.fiscal.year.list</field>
+        <field name="model">pf.fiscal.year</field>
+        <field name="arch" type="xml">
+            <list string="Fiscal Years">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="profit_rate"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_fiscal_year_form" model="ir.ui.view">
+        <field name="name">pf.fiscal.year.form</field>
+        <field name="model">pf.fiscal.year</field>
+        <field name="arch" type="xml">
+            <form string="Fiscal Year">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="2025-2026"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                        <group>
+                            <field name="profit_rate"/>
+                            <field name="state"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_pf_fiscal_year" model="ir.actions.act_window">
+        <field name="name">Fiscal Years</field>
+        <field name="res_model">pf.fiscal.year</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

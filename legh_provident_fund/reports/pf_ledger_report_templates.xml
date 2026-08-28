@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_pf_member_ledger">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="member">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">Provident Fund Ledger</h2>
+                        <table class="table table-sm table-borderless mb-2">
+                            <tr>
+                                <td><strong>Member Code:</strong>
+                                    <span t-field="member.member_code"/></td>
+                                <td><strong>Name:</strong>
+                                    <span t-field="member.name"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Designation:</strong>
+                                    <span t-field="member.designation"/></td>
+                                <td><strong>Department:</strong>
+                                    <span t-field="member.department"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Date of Joining:</strong>
+                                    <span t-field="member.date_of_joining"/></td>
+                                <td><strong>Status:</strong>
+                                    <span t-field="member.state"/></td>
+                            </tr>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr class="table-active">
+                                    <th>Fiscal Year</th>
+                                    <th class="text-end">Opening Balance</th>
+                                    <th class="text-end">Own Contribution</th>
+                                    <th class="text-end">Employer Contribution</th>
+                                    <th class="text-end">Profit</th>
+                                    <th class="text-end">Withdrawal</th>
+                                    <th class="text-end">Closing Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="member.year_ids" t-as="year">
+                                    <td><span t-field="year.fiscal_year_id"/></td>
+                                    <td class="text-end">
+                                        <span t-field="year.opening_balance"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                    <td class="text-end">
+                                        <span t-field="year.own_contribution"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                    <td class="text-end">
+                                        <span t-field="year.employer_contribution"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                    <td class="text-end">
+                                        <span t-field="year.profit"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                    <td class="text-end">
+                                        <span t-field="year.withdrawal"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                    <td class="text-end">
+                                        <span t-field="year.closing_balance"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="6" class="text-end">Current Balance</td>
+                                    <td class="text-end">
+                                        <span t-field="member.current_balance"
+                                              t-options='{"widget": "monetary", "display_currency": member.currency_id}'/></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
