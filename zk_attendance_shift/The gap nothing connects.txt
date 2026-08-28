@@ -1,0 +1,358 @@
+The gap: nothing connects zk.attendance.report.line → hr.payslip.worked.days.
+
+  ---
+  Plan: Bridge Attendance → Payroll
+
+  Step 1 — Add attendance-based worked-day lines to the payslip
+
+  Create a new model (or extend hr.payslip) to override get_worked_day_lines(). When computing, it should look up zk.attendance.report.line for the employee in the payslip period and produce additional lines:
+
+  ┌─────────────────┬────────────────────────────────┬────────────────────────────────┐
+  │      Code       │          Description           │             Source             │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_PRESENT      │ Biometric present days         │ count of status='present'      │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_ABSENT       │ Absent days                    │ count of status='absent'       │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_HOLIDAY_WORK │ Holiday work days              │ count of status='holiday_work' │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_LATE         │ Late days / total late minutes │ sum of late_minutes            │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_EARLY_OUT    │ Early-out days / minutes       │ sum of early_out_minutes       │
+  └─────────────────┴────────────────────────────────┴────────────────────────────────┘
+
+  Step 2 — Write salary rules that use these codes
+
+  Examples (Python Code rules in the payroll structure):
+
+  # Absent deduction
+  result = -(contract.wage / 30.0) * worked_days.ZK_ABSENT.number_of_days
+
+  # Late deduction (per minute)
+  daily_rate = contract.wage / 30.0 / 8.0 / 60.0
+  result = -(daily_rate * worked_days.ZK_LATE.number_of_hours)  # hours = total minutes stored as float
+
+  # Holiday work allowance (2x)
+  result = (contract.wage / 30.0) * worked_days.ZK_HOLIDAY_WORK.number_of_days
+
+  Step 3 — Ensure report is generated before payslip is computed
+
+  The bridge reads from zk.attendance.report.line, so the attendance report must be generated (wizard run) before running payroll for that period. You can automate this or document it as the required workflow.
+
+  ---
+  Practical Decisions You Need to Make
+
+  Before I write the code, answer these:
+
+  1. Absent deduction formula — per calendar day, per working day, or only shift days?
+  2. Late deduction — per minute, per hour, or fixed penalty per late event?
+  3. Early-out — deduction or just informational?
+  4. Holiday work — extra allowance (1.5x or 2x), or just present?
+  5. Leave days in payroll — keep using hr.leave (standard), or replace with zk.attendance.report.line on_leave status?
+  6. Absent grace — should a day with attendance but is_late still count as present (yes, by current logic)?
+  7. Payslip trigger — should generating a payslip auto-generate the attendance report for the period, or is that manual?
+
+  Once you answer these, I can build the bridge module.
+
+✻ Brewed for 1m 2s
+
+─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+
+  The gap: nothing connects zk.attendance.report.line → hr.payslip.worked.days.
+
+  ---
+  Plan: Bridge Attendance → Payroll
+
+  Step 1 — Add attendance-based worked-day lines to the payslip
+
+  Create a new model (or extend hr.payslip) to override get_worked_day_lines(). When computing, it should look up zk.attendance.report.line for the employee in the payslip period and produce additional lines:
+
+  ┌─────────────────┬────────────────────────────────┬────────────────────────────────┐
+  │      Code       │          Description           │             Source             │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_PRESENT      │ Biometric present days         │ count of status='present'      │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_ABSENT       │ Absent days                    │ count of status='absent'       │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_HOLIDAY_WORK │ Holiday work days              │ count of status='holiday_work' │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_LATE         │ Late days / total late minutes │ sum of late_minutes            │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_EARLY_OUT    │ Early-out days / minutes       │ sum of early_out_minutes       │
+  └─────────────────┴────────────────────────────────┴────────────────────────────────┘
+
+  Step 2 — Write salary rules that use these codes
+
+  Examples (Python Code rules in the payroll structure):
+
+  # Absent deduction
+  result = -(contract.wage / 30.0) * worked_days.ZK_ABSENT.number_of_days
+
+  # Late deduction (per minute)
+  daily_rate = contract.wage / 30.0 / 8.0 / 60.0
+  result = -(daily_rate * worked_days.ZK_LATE.number_of_hours)  # hours = total minutes stored as float
+
+  # Holiday work allowance (2x)
+  result = (contract.wage / 30.0) * worked_days.ZK_HOLIDAY_WORK.number_of_days
+
+  Step 3 — Ensure report is generated before payslip is computed
+
+  The bridge reads from zk.attendance.report.line, so the attendance report must be generated (wizard run) before running payroll for that period. You can automate this or document it as the required workflow.
+
+  ---
+  Practical Decisions You Need to Make
+
+  Before I write the code, answer these:
+
+  1. Absent deduction formula — per calendar day, per working day, or only shift days?
+  2. Late deduction — per minute, per hour, or fixed penalty per late event?
+  3. Early-out — deduction or just informational?
+  4. Holiday work — extra allowance (1.5x or 2x), or just present?
+  5. Leave days in payroll — keep using hr.leave (standard), or replace with zk.attendance.report.line on_leave status?
+  6. Absent grace — should a day with attendance but is_late still count as present (yes, by current logic)?
+  7. Payslip trigger — should generating a payslip auto-generate the attendance report for the period, or is that manual?
+
+  Once you answer these, I can build the bridge module.
+
+✻ Brewed for 1m 2s
+
+※ recap: Building an attendance-payroll bridge for the zk_attendance_shift module. Next action: user needs to answer the 7 payroll design questions so we can write the connector code. (disable recaps in /config)                                     
+   
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯                                                                                                                                                                                                                                                     
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle)
+
+
+  Step 1 — Add attendance-based worked-day lines to the payslip
+
+  Create a new model (or extend hr.payslip) to override get_worked_day_lines(). When computing, it should look up zk.attendance.report.line for the employee in the payslip period and produce additional lines:
+
+  ┌─────────────────┬────────────────────────────────┬────────────────────────────────┐
+  │      Code       │          Description           │             Source             │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_PRESENT      │ Biometric present days         │ count of status='present'      │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_ABSENT       │ Absent days                    │ count of status='absent'       │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_HOLIDAY_WORK │ Holiday work days              │ count of status='holiday_work' │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_LATE         │ Late days / total late minutes │ sum of late_minutes            │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_EARLY_OUT    │ Early-out days / minutes       │ sum of early_out_minutes       │
+  └─────────────────┴────────────────────────────────┴────────────────────────────────┘
+
+  Step 2 — Write salary rules that use these codes
+
+  Examples (Python Code rules in the payroll structure):
+
+  # Absent deduction
+  result = -(contract.wage / 30.0) * worked_days.ZK_ABSENT.number_of_days
+
+  # Late deduction (per minute)
+  daily_rate = contract.wage / 30.0 / 8.0 / 60.0
+  result = -(daily_rate * worked_days.ZK_LATE.number_of_hours)  # hours = total minutes stored as float
+
+  # Holiday work allowance (2x)
+  result = (contract.wage / 30.0) * worked_days.ZK_HOLIDAY_WORK.number_of_days
+
+  Step 3 — Ensure report is generated before payslip is computed
+
+  The bridge reads from zk.attendance.report.line, so the attendance report must be generated (wizard run) before running payroll for that period. You can automate this or document it as the required workflow.
+
+  ---
+  Practical Decisions You Need to Make
+
+  Before I write the code, answer these:
+
+  1. Absent deduction formula — per calendar day, per working day, or only shift days?
+  2. Late deduction — per minute, per hour, or fixed penalty per late event?
+  3. Early-out — deduction or just informational?
+  4. Holiday work — extra allowance (1.5x or 2x), or just present?
+  5. Leave days in payroll — keep using hr.leave (standard), or replace with zk.attendance.report.line on_leave status?
+  6. Absent grace — should a day with attendance but is_late still count as present (yes, by current logic)?
+  7. Payslip trigger — should generating a payslip auto-generate the attendance report for the period, or is that manual?
+
+  Once you answer these, I can build the bridge module.
+
+✻ Brewed for 1m 2s
+
+※ recap: Building an attendance-payroll bridge for the zk_attendance_shift module. Next action: user needs to answer the 7 payroll design questions so we can write the connector code. (disable recaps in /config)
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle)
+
+  Step 1 — Add attendance-based worked-day lines to the payslip
+
+  Create a new model (or extend hr.payslip) to override get_worked_day_lines(). When computing, it should look up zk.attendance.report.line for the employee in the payslip period and produce additional lines:
+
+  ┌─────────────────┬────────────────────────────────┬────────────────────────────────┐
+  │      Code       │          Description           │             Source             │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_PRESENT      │ Biometric present days         │ count of status='present'      │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_ABSENT       │ Absent days                    │ count of status='absent'       │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_HOLIDAY_WORK │ Holiday work days              │ count of status='holiday_work' │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_LATE         │ Late days / total late minutes │ sum of late_minutes            │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_EARLY_OUT    │ Early-out days / minutes       │ sum of early_out_minutes       │
+  └─────────────────┴────────────────────────────────┴────────────────────────────────┘
+
+  Step 2 — Write salary rules that use these codes
+
+  Examples (Python Code rules in the payroll structure):
+
+  # Absent deduction
+  result = -(contract.wage / 30.0) * worked_days.ZK_ABSENT.number_of_days
+
+  # Late deduction (per minute)
+  daily_rate = contract.wage / 30.0 / 8.0 / 60.0
+  result = -(daily_rate * worked_days.ZK_LATE.number_of_hours)  # hours = total minutes stored as float
+
+  # Holiday work allowance (2x)
+  result = (contract.wage / 30.0) * worked_days.ZK_HOLIDAY_WORK.number_of_days
+
+  Step 3 — Ensure report is generated before payslip is computed
+
+  The bridge reads from zk.attendance.report.line, so the attendance report must be generated (wizard run) before running payroll for that period. You can automate this or document it as the required workflow.
+
+  ---
+  Practical Decisions You Need to Make
+
+  Before I write the code, answer these:
+
+  1. Absent deduction formula — per calendar day, per working day, or only shift days?
+  2. Late deduction — per minute, per hour, or fixed penalty per late event?
+  3. Early-out — deduction or just informational?
+  4. Holiday work — extra allowance (1.5x or 2x), or just present?
+  5. Leave days in payroll — keep using hr.leave (standard), or replace with zk.attendance.report.line on_leave status?
+  6. Absent grace — should a day with attendance but is_late still count as present (yes, by current logic)?
+  7. Payslip trigger — should generating a payslip auto-generate the attendance report for the period, or is that manual?
+
+  Once you answer these, I can build the bridge module.
+
+✻ Brewed for 1m 2s
+
+※ recap: Building an attendance-payroll bridge for the zk_attendance_shift module. Next action: user needs to answer the 7 payroll design questions so we can write the connector code. (disable recaps in /config)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle)
+
+
+  Step 1 — Add attendance-based worked-day lines to the payslip
+
+  Create a new model (or extend hr.payslip) to override get_worked_day_lines(). When computing, it should look up zk.attendance.report.line for the employee in the payslip period and produce additional lines:
+
+  ┌─────────────────┬────────────────────────────────┬────────────────────────────────┐
+  │      Code       │          Description           │             Source             │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_PRESENT      │ Biometric present days         │ count of status='present'      │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_ABSENT       │ Absent days                    │ count of status='absent'       │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_HOLIDAY_WORK │ Holiday work days              │ count of status='holiday_work' │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_LATE         │ Late days / total late minutes │ sum of late_minutes            │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_EARLY_OUT    │ Early-out days / minutes       │ sum of early_out_minutes       │
+  └─────────────────┴────────────────────────────────┴────────────────────────────────┘
+
+  Step 2 — Write salary rules that use these codes
+
+  Examples (Python Code rules in the payroll structure):
+
+  # Absent deduction
+  result = -(contract.wage / 30.0) * worked_days.ZK_ABSENT.number_of_days
+
+  # Late deduction (per minute)
+  daily_rate = contract.wage / 30.0 / 8.0 / 60.0
+  result = -(daily_rate * worked_days.ZK_LATE.number_of_hours)  # hours = total minutes stored as float
+
+  # Holiday work allowance (2x)
+  result = (contract.wage / 30.0) * worked_days.ZK_HOLIDAY_WORK.number_of_days
+
+  Step 3 — Ensure report is generated before payslip is computed
+
+  The bridge reads from zk.attendance.report.line, so the attendance report must be generated (wizard run) before running payroll for that period. You can automate this or document it as the required workflow.
+
+  ---
+  Practical Decisions You Need to Make
+
+  Before I write the code, answer these:
+
+  1. Absent deduction formula — per calendar day, per working day, or only shift days?
+  2. Late deduction — per minute, per hour, or fixed penalty per late event?
+  3. Early-out — deduction or just informational?
+  4. Holiday work — extra allowance (1.5x or 2x), or just present?
+  5. Leave days in payroll — keep using hr.leave (standard), or replace with zk.attendance.report.line on_leave status?
+  6. Absent grace — should a day with attendance but is_late still count as present (yes, by current logic)?
+  7. Payslip trigger — should generating a payslip auto-generate the attendance report for the period, or is that manual?
+
+  Once you answer these, I can build the bridge module.
+
+✻ Brewed for 1m 2s
+
+※ recap: Building an attendance-payroll bridge for the zk_attendance_shift module. Next action: user needs to answer the 7 payroll design questions so we can write the connector code. (disable recaps in /config)
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+❯  
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  ⏵⏵ accept edits on (shift+tab to cycle)
+
+  Step 1 — Add attendance-based worked-day lines to the payslip
+
+  Create a new model (or extend hr.payslip) to override get_worked_day_lines(). When computing, it should look up zk.attendance.report.line for the employee in the payslip period and produce additional lines:
+
+  ┌─────────────────┬────────────────────────────────┬────────────────────────────────┐
+  │      Code       │          Description           │             Source             │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_PRESENT      │ Biometric present days         │ count of status='present'      │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_ABSENT       │ Absent days                    │ count of status='absent'       │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_HOLIDAY_WORK │ Holiday work days              │ count of status='holiday_work' │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_LATE         │ Late days / total late minutes │ sum of late_minutes            │
+  ├─────────────────┼────────────────────────────────┼────────────────────────────────┤
+  │ ZK_EARLY_OUT    │ Early-out days / minutes       │ sum of early_out_minutes       │
+  └─────────────────┴────────────────────────────────┴────────────────────────────────┘
+
+  Step 2 — Write salary rules that use these codes
+
+  Examples (Python Code rules in the payroll structure):
+
+  # Absent deduction
+  result = -(contract.wage / 30.0) * worked_days.ZK_ABSENT.number_of_days
+
+  # Late deduction (per minute)
+  daily_rate = contract.wage / 30.0 / 8.0 / 60.0
+  result = -(daily_rate * worked_days.ZK_LATE.number_of_hours)  # hours = total minutes stored as float
+
+  # Holiday work allowance (2x)
+  result = (contract.wage / 30.0) * worked_days.ZK_HOLIDAY_WORK.number_of_days
+
+  Step 3 — Ensure report is generated before payslip is computed
+
+  The bridge reads from zk.attendance.report.line, so the attendance report must be generated (wizard run) before running payroll for that period. You can automate this or document it as the required workflow.
+
+  ---
+  Practical Decisions You Need to Make
+
+  Before I write the code, answer these:
+
+  1. Absent deduction formula — per calendar day, per working day, or only shift days?
+  2. Late deduction — per minute, per hour, or fixed penalty per late event?
+  3. Early-out — deduction or just informational?
+  4. Holiday work — extra allowance (1.5x or 2x), or just present?
+  5. Leave days in payroll — keep using hr.leave (standard), or replace with zk.attendance.report.line on_leave status?
+  6. Absent grace — should a day with attendance but is_late still count as present (yes, by current logic)?
+  7. Payslip trigger — should generating a payslip auto-generate the attendance report for the period, or is that manual?
+
+

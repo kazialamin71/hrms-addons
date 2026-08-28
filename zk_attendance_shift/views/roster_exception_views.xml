@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_zk_roster_exception_list" model="ir.ui.view">
+        <field name="name">zk.roster.exception.list</field>
+        <field name="model">zk.roster.exception</field>
+        <field name="arch" type="xml">
+            <list string="Roster Exceptions"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'"
+                  decoration-muted="state == 'draft'">
+                <field name="employee_id"/>
+                <field name="date"/>
+                <field name="original_shift_id" string="Original Shift"/>
+                <field name="override_shift_id" string="Override Shift"/>
+                <field name="is_day_off" string="Day Off"/>
+                <field name="is_shift_swap" string="Swap" optional="show"/>
+                <field name="swap_employee_id" string="Substitute" optional="show"/>
+                <field name="is_offday_duty" string="Off-Day Duty" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-warning="state == 'draft'"/>
+                <field name="approved_by" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_zk_roster_exception_form" model="ir.ui.view">
+        <field name="name">zk.roster.exception.form</field>
+        <field name="model">zk.roster.exception</field>
+        <field name="arch" type="xml">
+            <form string="Roster Exception">
+                <header>
+                    <button name="action_approve"
+                            string="Approve"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'draft'"
+                            groups="hr_attendance.group_hr_attendance_officer"/>
+                    <button name="action_reject"
+                            string="Reject"
+                            type="object"
+                            class="btn-danger"
+                            invisible="state != 'draft'"
+                            groups="hr_attendance.group_hr_attendance_officer"/>
+                    <button name="action_reset_to_draft"
+                            string="Reset to Draft"
+                            type="object"
+                            invisible="state != 'rejected'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,approved,rejected"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Request">
+                            <field name="employee_id"
+                                   readonly="state != 'draft'"/>
+                            <field name="date"
+                                   readonly="state != 'draft'"/>
+                            <field name="original_shift_id" readonly="1"/>
+                            <field name="override_shift_id"
+                                   readonly="state != 'draft'"
+                                   help="New shift for this date. Leave empty to override as a day off."/>
+                            <field name="is_day_off" readonly="1"/>
+                            <field name="is_offday_duty"
+                                   readonly="state != 'draft'"
+                                   invisible="is_day_off"
+                                   help="Tick when the employee is working on what would normally be their rest/weekend day. Worked hours will appear as Off-Day Duty in the OT report."/>
+                        </group>
+                        <group string="Approval">
+                            <field name="approved_by" readonly="1"/>
+                            <field name="approved_date" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Shift Swap">
+                        <group>
+                            <field name="is_shift_swap"
+                                   readonly="state != 'draft'"
+                                   help="Enable to assign a substitute employee to the original duty. On approval the original employee is marked off and the substitute is assigned the specified shift."/>
+                        </group>
+                        <group invisible="not is_shift_swap">
+                            <field name="swap_employee_id"
+                                   readonly="state != 'draft'"
+                                   required="is_shift_swap"
+                                   help="Employee who will cover the duty."/>
+                            <field name="swap_shift_id"
+                                   readonly="state != 'draft'"
+                                   required="is_shift_swap"
+                                   domain="[('is_off_shift', '=', False)]"
+                                   help="Shift the substitute will be assigned to."/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="reason" nolabel="1"
+                               readonly="state != 'draft'"
+                               placeholder="Explain why the roster needs to change for this date..."/>
+                    </group>
+                    <group string="Rejection Reason" invisible="not rejection_reason">
+                        <field name="rejection_reason" nolabel="1" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_zk_roster_exception_search" model="ir.ui.view">
+        <field name="name">zk.roster.exception.search</field>
+        <field name="model">zk.roster.exception</field>
+        <field name="arch" type="xml">
+            <search string="Search Roster Exceptions">
+                <field name="employee_id"/>
+                <filter name="filter_pending" string="Pending" domain="[('state','=','draft')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="filter_rejected" string="Rejected" domain="[('state','=','rejected')]"/>
+                <separator/>
+                <filter name="filter_day_off" string="Day Off" domain="[('is_day_off','=',True)]"/>
+                <filter name="filter_shift_swap" string="Shift Swap" domain="[('is_shift_swap','=',True)]"/>
+                <separator/>
+                <filter name="group_by_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                <filter name="group_by_state" string="Status" context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_zk_roster_exception" model="ir.actions.act_window">
+        <field name="name">Roster Exceptions</field>
+        <field name="res_model">zk.roster.exception</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_zk_roster_exception_search"/>
+        <field name="context">{'search_default_filter_pending': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No roster exceptions yet.</p>
+            <p>Create an exception to override a specific employee's shift on a particular date.
+               Once approved, attendance for that date is automatically recalculated.</p>
+        </field>
+    </record>
+
+    <!-- Reject wizard -->
+    <record id="view_roster_exception_reject_wizard_form" model="ir.ui.view">
+        <field name="name">zk.roster.exception.reject.wizard.form</field>
+        <field name="model">zk.roster.exception.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Exception">
+                <sheet>
+                    <group>
+                        <field name="exception_id" readonly="1"/>
+                        <field name="rejection_reason"
+                               placeholder="Explain why this request is rejected..."/>
+                    </group>
+                </sheet>
+                <footer>
+                    <button name="action_confirm_reject"
+                            string="Confirm Rejection"
+                            type="object"
+                            class="btn-danger"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>

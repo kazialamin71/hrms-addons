@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_zk_weekend_day_list" model="ir.ui.view">
+        <field name="name">zk.weekend.day.list</field>
+        <field name="model">zk.weekend.day</field>
+        <field name="arch" type="xml">
+            <list string="Specific Weekend Days">
+                <field name="date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_zk_weekend_day_form" model="ir.ui.view">
+        <field name="name">zk.weekend.day.form</field>
+        <field name="model">zk.weekend.day</field>
+        <field name="arch" type="xml">
+            <form string="Specific Weekend Day">
+                <sheet>
+                    <group>
+                        <field name="date"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_zk_weekend_day" model="ir.actions.act_window">
+        <field name="name">Specific Weekend Days</field>
+        <field name="res_model">zk.weekend.day</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No specific weekend days configured.
+            </p>
+            <p>
+                Use this list to mark individual dates as weekends when the weekly
+                pattern changes — for example if one week uses Saturday and another
+                uses Sunday as the off day.  These override the shift assignment's
+                recurring weekend pattern for those specific dates.
+            </p>
+        </field>
+    </record>
+
+</odoo>

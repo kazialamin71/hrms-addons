@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_shift_mass_assign_wizard_form" model="ir.ui.view">
+        <field name="name">shift.mass.assign.wizard.form</field>
+        <field name="model">shift.mass.assign.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mass Shift Assignment">
+                <sheet>
+                    <group>
+                        <field name="mode" widget="radio"/>
+                    </group>
+
+                    <!-- ── Manual mode ── -->
+                    <group invisible="mode != 'manual'" string="Manual Assignment">
+                        <group>
+                            <field name="shift_id" required="mode == 'manual'"/>
+                            <field name="employee_ids" widget="many2many_tags"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Date-range Excel mode ── -->
+                    <group invisible="mode != 'excel'" string="Excel Upload">
+                        <group>
+                            <field name="shift_id" required="mode == 'excel'"/>
+                            <field name="excel_file" widget="binary" filename="excel_filename"/>
+                            <field name="excel_filename" invisible="1"/>
+                        </group>
+                        <group>
+                            <button name="action_download_template"
+                                    string="Download Template"
+                                    type="object"
+                                    class="btn-secondary"/>
+                        </group>
+                    </group>
+
+                    <!-- ── Weekly roster Excel mode ── -->
+                    <group invisible="mode != 'excel_weekly'" string="Weekly Roster Upload">
+                        <group>
+                            <field name="date_from"
+                                   string="From"
+                                   required="mode == 'excel_weekly'"/>
+                            <field name="date_to"
+                                   string="To"
+                                   required="mode == 'excel_weekly'"/>
+                            <field name="excel_file" widget="binary" filename="excel_filename"/>
+                            <field name="excel_filename" invisible="1"/>
+                        </group>
+                        <group>
+                            <button name="action_download_weekly_template"
+                                    string="Download Template"
+                                    type="object"
+                                    class="btn-secondary"/>
+                        </group>
+                        <div class="alert alert-info" role="alert" colspan="2">
+                            <strong>Format:</strong> Header row must contain
+                            <em>emp_id, name, sat, sun, mon, tue, wed, thu, fri</em>.
+                            Each day cell = a shift <strong>code</strong> (e.g. M, D, N)
+                            or <strong>Off</strong>.  The same weekly pattern repeats for
+                            every week inside the selected date range.
+                            Existing assignments for each employee within the range are
+                            replaced automatically.
+                        </div>
+                    </group>
+
+                    <!-- ── Weekend days (manual and date-range excel only) ── -->
+                    <group string="Weekend Days" invisible="mode == 'excel_weekly'">
+                        <div class="o_row">
+                            <field name="weekend_mon" widget="boolean_toggle"/>
+                            <label for="weekend_mon" string="Mon"/>
+                            <field name="weekend_tue" widget="boolean_toggle"/>
+                            <label for="weekend_tue" string="Tue"/>
+                            <field name="weekend_wed" widget="boolean_toggle"/>
+                            <label for="weekend_wed" string="Wed"/>
+                            <field name="weekend_thu" widget="boolean_toggle"/>
+                            <label for="weekend_thu" string="Thu"/>
+                            <field name="weekend_fri" widget="boolean_toggle"/>
+                            <label for="weekend_fri" string="Fri"/>
+                            <field name="weekend_sat" widget="boolean_toggle"/>
+                            <label for="weekend_sat" string="Sat"/>
+                            <field name="weekend_sun" widget="boolean_toggle"/>
+                            <label for="weekend_sun" string="Sun"/>
+                        </div>
+                    </group>
+
+                    <!-- ── Import result ── -->
+                    <group invisible="not import_result">
+                        <field name="import_result" readonly="1" widget="text"/>
+                    </group>
+
+                </sheet>
+                <footer>
+                    <button name="action_assign_shift"
+                            string="Assign"
+                            type="object"
+                            class="btn-primary"
+                            invisible="mode != 'manual'"/>
+                    <button name="action_import_excel"
+                            string="Import"
+                            type="object"
+                            class="btn-primary"
+                            invisible="mode != 'excel'"/>
+                    <button name="action_import_weekly_excel"
+                            string="Import Weekly Roster"
+                            type="object"
+                            class="btn-primary"
+                            invisible="mode != 'excel_weekly'"/>
+                    <button string="Close"
+                            class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_shift_mass_assign_wizard" model="ir.actions.act_window">
+        <field name="name">Mass Shift Assignment</field>
+        <field name="res_model">shift.mass.assign.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

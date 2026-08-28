@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_zk_attendance_report_line_list" model="ir.ui.view">
+        <field name="name">zk.attendance.report.line.list</field>
+        <field name="model">zk.attendance.report.line</field>
+        <field name="arch" type="xml">
+            <list string="Attendance Report"
+                  decoration-success="status in ('present', 'offday_work')"
+                  decoration-danger="status == 'absent'"
+                  decoration-warning="status in ('on_leave', 'holiday_work')"
+                  decoration-muted="status in ('day_off', 'weekend', 'public_holiday')"
+                  default_order="work_date desc, employee_id">
+                <field name="work_date"/>
+                <field name="employee_id"/>
+                <field name="department_id" optional="show"/>
+                <field name="shift_id" optional="show"/>
+                <field name="status"/>
+                <field name="check_in" optional="show"/>
+                <field name="check_out" optional="show"/>
+                <field name="worked_hours" optional="show" widget="float_time"/>
+                <field name="is_late" optional="show"/>
+                <field name="late_minutes" optional="show"/>
+                <field name="is_early_out" optional="show"/>
+                <field name="early_out_minutes" optional="show"/>
+                <field name="is_checkin_assumed" optional="show"/>
+                <field name="leave_type" optional="show"/>
+                <field name="scheduled_hours" optional="hide" widget="float_time"/>
+                <field name="ot_hours" optional="show" widget="float_time"/>
+                <field name="is_offday_duty" optional="hide"/>
+                <field name="notes" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_zk_attendance_report_line_form" model="ir.ui.view">
+        <field name="name">zk.attendance.report.line.form</field>
+        <field name="model">zk.attendance.report.line</field>
+        <field name="arch" type="xml">
+            <form string="Attendance Report Line" create="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="department_id"/>
+                            <field name="work_date"/>
+                            <field name="shift_id"/>
+                            <field name="status"/>
+                        </group>
+                        <group>
+                            <field name="check_in"/>
+                            <field name="check_out"/>
+                            <field name="worked_hours" widget="float_time"/>
+                            <field name="leave_type"/>
+                            <field name="attendance_id"/>
+                        </group>
+                    </group>
+                    <group string="Punctuality">
+                        <group>
+                            <field name="is_checkin_assumed"/>
+                            <field name="is_late"/>
+                            <field name="late_minutes" invisible="not is_late"/>
+                        </group>
+                        <group>
+                            <field name="is_early_out"/>
+                            <field name="early_out_minutes" invisible="not is_early_out"/>
+                        </group>
+                    </group>
+                    <group string="Overtime">
+                        <group>
+                            <field name="scheduled_hours" widget="float_time"/>
+                            <field name="ot_hours" widget="float_time"/>
+                        </group>
+                        <group>
+                            <field name="is_offday_duty"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="notes"/>
+                        <field name="generated_at"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_zk_attendance_report_line_search" model="ir.ui.view">
+        <field name="name">zk.attendance.report.line.search</field>
+        <field name="model">zk.attendance.report.line</field>
+        <field name="arch" type="xml">
+            <search string="Search Attendance Report">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="work_date"/>
+
+                <filter name="filter_present" string="Present"
+                        domain="[('status', '=', 'present')]"/>
+                <filter name="filter_absent" string="Absent"
+                        domain="[('status', '=', 'absent')]"/>
+                <filter name="filter_on_leave" string="On Leave"
+                        domain="[('status', '=', 'on_leave')]"/>
+                <filter name="filter_day_off" string="Day Off"
+                        domain="[('status', '=', 'day_off')]"/>
+                <filter name="filter_weekend" string="Weekend"
+                        domain="[('status', '=', 'weekend')]"/>
+                <filter name="filter_holiday" string="Public Holiday"
+                        domain="[('status', '=', 'public_holiday')]"/>
+                <filter name="filter_holiday_work" string="Holiday Work"
+                        domain="[('status', '=', 'holiday_work')]"/>
+                <filter name="filter_offday_work" string="Off-Day Duty"
+                        domain="[('status', '=', 'offday_work')]"/>
+                <filter name="filter_has_ot" string="Has OT"
+                        domain="[('ot_hours', '>', 0)]"/>
+                <separator/>
+                <filter name="filter_late" string="Late Coming"
+                        domain="[('is_late', '=', True)]"/>
+                <filter name="filter_early_out" string="Early Out"
+                        domain="[('is_early_out', '=', True)]"/>
+                <filter name="filter_checkin_assumed" string="Check-in Unknown"
+                        domain="[('is_checkin_assumed', '=', True)]"/>
+                <separator/>
+                <filter name="group_by_date" string="Date"
+                        context="{'group_by': 'work_date:day'}"/>
+                <filter name="group_by_employee" string="Employee"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="group_by_department" string="Department"
+                        context="{'group_by': 'department_id'}"/>
+                <filter name="group_by_status" string="Status"
+                        context="{'group_by': 'status'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_zk_attendance_report_line" model="ir.actions.act_window">
+        <field name="name">Attendance Report</field>
+        <field name="res_model">zk.attendance.report.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_zk_attendance_report_line_search"/>
+        <field name="context">{'search_default_group_by_date': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No report lines yet. Use the Report Wizard to generate.
+            </p>
+        </field>
+    </record>
+
+</odoo>

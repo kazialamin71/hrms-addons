@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_hr_employee_shift_assignment_list" model="ir.ui.view">
+        <field name="name">hr.employee.shift.assignment.list</field>
+        <field name="model">hr.employee.shift.assignment</field>
+        <field name="arch" type="xml">
+            <list string="Shift Assignments">
+                <field name="employee_id"/>
+                <field name="use_weekly_pattern" string="Pattern"/>
+                <field name="shift_id" optional="show"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_hr_employee_shift_assignment_form" model="ir.ui.view">
+        <field name="name">hr.employee.shift.assignment.form</field>
+        <field name="model">hr.employee.shift.assignment</field>
+        <field name="arch" type="xml">
+            <form string="Shift Assignment">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="use_weekly_pattern" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+
+                    <!-- Simple mode -->
+                    <group string="Shift" invisible="use_weekly_pattern">
+                        <group>
+                            <field name="shift_id" required="not use_weekly_pattern"/>
+                        </group>
+                        <group string="Weekend Days">
+                            <div class="o_row">
+                                <field name="weekend_mon" widget="boolean_toggle"/>
+                                <label for="weekend_mon" string="Mon"/>
+                                <field name="weekend_tue" widget="boolean_toggle"/>
+                                <label for="weekend_tue" string="Tue"/>
+                                <field name="weekend_wed" widget="boolean_toggle"/>
+                                <label for="weekend_wed" string="Wed"/>
+                                <field name="weekend_thu" widget="boolean_toggle"/>
+                                <label for="weekend_thu" string="Thu"/>
+                                <field name="weekend_fri" widget="boolean_toggle"/>
+                                <label for="weekend_fri" string="Fri"/>
+                                <field name="weekend_sat" widget="boolean_toggle"/>
+                                <label for="weekend_sat" string="Sat"/>
+                                <field name="weekend_sun" widget="boolean_toggle"/>
+                                <label for="weekend_sun" string="Sun"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- Weekly pattern mode -->
+                    <group string="Shift Per Day of Week (leave empty = Off)"
+                           invisible="not use_weekly_pattern">
+                        <group>
+                            <field name="shift_sat" string="Saturday"/>
+                            <field name="shift_sun" string="Sunday"/>
+                            <field name="shift_mon" string="Monday"/>
+                            <field name="shift_tue" string="Tuesday"/>
+                        </group>
+                        <group>
+                            <field name="shift_wed" string="Wednesday"/>
+                            <field name="shift_thu" string="Thursday"/>
+                            <field name="shift_fri" string="Friday"/>
+                        </group>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_hr_employee_shift_assignment_search" model="ir.ui.view">
+        <field name="name">hr.employee.shift.assignment.search</field>
+        <field name="model">hr.employee.shift.assignment</field>
+        <field name="arch" type="xml">
+            <search string="Search Shift Assignments">
+                <field name="employee_id"/>
+                <field name="shift_id"/>
+                <filter name="filter_current"
+                        string="Current"
+                        domain="[('date_from', '&lt;=', context_today()), ('date_to', '&gt;=', context_today())]"/>
+                <filter name="filter_pattern"
+                        string="Weekly Pattern"
+                        domain="[('use_weekly_pattern', '=', True)]"/>
+                <separator/>
+                <filter name="group_by_employee"
+                        string="Employee"
+                        context="{'group_by': 'employee_id'}"/>
+                <filter name="group_by_company"
+                        string="Company"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_hr_employee_shift_assignment" model="ir.actions.act_window">
+        <field name="name">Shift Assignments</field>
+        <field name="res_model">hr.employee.shift.assignment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hr_employee_shift_assignment_search"/>
+    </record>
+
+</odoo>

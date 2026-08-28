@@ -1,0 +1,53 @@
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+.env/
+
+# Odoo logs
+*.log
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Odoo temporary files
+*.swp
+*.bak
+*.tmp
+
+# Node modules
+node_modules/
+
+# Compiled assets
+*.scssc
+*.css.map
+
+# Coverage/test
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Build files
+dist/
+build/
+*.egg-info/
+
+# Local database or dump
+*.sql
+*.dump
+
+# Odoo sessions/cache
+.sessions/
+
+# dotenv
+.env
+.env.*

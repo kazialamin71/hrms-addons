@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- List View -->
+    <record id="view_hr_shift_template_list" model="ir.ui.view">
+        <field name="name">hr.shift.template.list</field>
+        <field name="model">hr.shift.template</field>
+        <field name="arch" type="xml">
+            <list string="Shift Templates">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="is_off_shift" string="Off Day"/>
+                <field name="start_hour" optional="show"/>
+                <field name="end_hour" optional="show"/>
+                <field name="is_overnight" optional="show"/>
+                <field name="split_shift" optional="show"/>
+                <field name="max_work_hours" optional="show"/>
+                <field name="company_id"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_hr_shift_template_form" model="ir.ui.view">
+        <field name="name">hr.shift.template.form</field>
+        <field name="model">hr.shift.template</field>
+        <field name="arch" type="xml">
+            <form string="Shift Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code" placeholder="e.g. M, D, N, G, OFF"/>
+                            <field name="company_id"/>
+                            <field name="is_off_shift"/>
+                        </group>
+                        <group invisible="is_off_shift">
+                            <field name="start_hour" required="not is_off_shift"/>
+                            <field name="end_hour" required="not is_off_shift"/>
+                            <field name="is_overnight"/>
+                            <field name="max_work_hours"/>
+                        </group>
+                    </group>
+
+                    <group invisible="is_off_shift">
+                        <group>
+                            <field name="early_checkin_minutes"/>
+                            <field name="late_checkout_minutes"/>
+                            <field name="split_shift"/>
+                            <field name="second_start_hour" invisible="not split_shift"/>
+                            <field name="second_end_hour" invisible="not split_shift"/>
+                        </group>
+                    </group>
+
+                    <group string="Punctuality Thresholds" invisible="is_off_shift">
+                        <group>
+                            <field name="late_coming_minutes"/>
+                            <field name="early_out_minutes"/>
+                        </group>
+                    </group>
+
+                    <group string="Overtime Settings" invisible="is_off_shift">
+                        <group>
+                            <field name="min_ot_minutes"/>
+                            <field name="max_ot_hours"/>
+                        </group>
+                    </group>
+
+                    <group string="Missing Checkout Handling" invisible="is_off_shift">
+                        <group>
+                            <field name="auto_close_missing_checkout"/>
+                            <field name="auto_close_strategy" invisible="not auto_close_missing_checkout"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_hr_shift_template_search" model="ir.ui.view">
+        <field name="name">hr.shift.template.search</field>
+        <field name="model">hr.shift.template</field>
+        <field name="arch" type="xml">
+            <search string="Search Shift Templates">
+                <field name="name"/>
+                <filter name="filter_off_shift"
+                        string="Off Day Shifts"
+                        domain="[('is_off_shift', '=', True)]"/>
+                <filter name="filter_overnight"
+                        string="Overnight"
+                        domain="[('is_overnight', '=', True)]"/>
+                <filter name="filter_split"
+                        string="Split Shift"
+                        domain="[('split_shift', '=', True)]"/>
+                <separator/>
+                <filter name="group_by_company"
+                        string="Company"
+                        context="{'group_by': 'company_id'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_hr_shift_template" model="ir.actions.act_window">
+        <field name="name">Shift Templates</field>
+        <field name="res_model">hr.shift.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_hr_shift_template_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first shift template
+            </p>
+        </field>
+    </record>
+
+</odoo>

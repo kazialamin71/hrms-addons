@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Attendance List Inherit -->
+    <record id="view_hr_attendance_list_inherit_biometric" model="ir.ui.view">
+        <field name="name">hr.attendance.list.inherit.biometric</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='check_out']" position="after">
+                <field name="shift_id" optional="show"/>
+                <field name="source" optional="show"/>
+                <field name="is_late" optional="show"/>
+                <field name="late_minutes" optional="show"/>
+                <field name="is_early_out" optional="show"/>
+                <field name="early_out_minutes" optional="show"/>
+                <field name="is_holiday_work" optional="show"/>
+                <field name="is_incomplete" optional="show"/>
+                <field name="is_auto_closed" optional="show"/>
+                <field name="is_exception" optional="show"/>
+                <field name="exception_note" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Attendance Form Inherit -->
+    <record id="view_hr_attendance_form_inherit_biometric" model="ir.ui.view">
+        <field name="name">hr.attendance.form.inherit.biometric</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//group[@name='group_employee']" position="inside">
+                <field name="shift_id"/>
+                <field name="source"/>
+                <field name="is_holiday_work" readonly="1"/>
+                <field name="is_late" readonly="1"/>
+                <field name="late_minutes" readonly="1" invisible="not is_late"/>
+                <field name="is_early_out" readonly="1"/>
+                <field name="early_out_minutes" readonly="1" invisible="not is_early_out"/>
+                <field name="is_incomplete" readonly="1"/>
+                <field name="is_auto_closed" readonly="1"/>
+                <field name="is_exception" readonly="1"/>
+                <field name="exception_note" readonly="1"/>
+            </xpath>
+
+            <xpath expr="//sheet" position="inside">
+                <group string="Raw Punches">
+                    <field name="raw_punch_ids" readonly="1">
+                        <list create="false" delete="false">
+                            <field name="punch_time"/>
+                            <field name="device_id"/>
+                            <field name="device_punch_code"/>
+                            <field name="attendance_type"/>
+                            <field name="state"/>
+                            <field name="processing_note"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- Attendance Search Inherit -->
+    <record id="view_hr_attendance_search_inherit_biometric" model="ir.ui.view">
+        <field name="name">hr.attendance.search.inherit.biometric</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <filter name="filter_biometric"
+                        string="Biometric"
+                        domain="[('source', '=', 'biometric')]"/>
+                <filter name="filter_late"
+                        string="Late Coming"
+                        domain="[('is_late', '=', True)]"/>
+                <filter name="filter_early_out"
+                        string="Early Out"
+                        domain="[('is_early_out', '=', True)]"/>
+                <filter name="filter_holiday_work"
+                        string="Holiday Work"
+                        domain="[('is_holiday_work', '=', True)]"/>
+                <filter name="filter_incomplete"
+                        string="Incomplete"
+                        domain="[('is_incomplete', '=', True)]"/>
+                <filter name="filter_auto_closed"
+                        string="Auto Closed"
+                        domain="[('is_auto_closed', '=', True)]"/>
+                <filter name="filter_exception"
+                        string="Exceptions"
+                        domain="[('is_exception', '=', True)]"/>
+
+                <separator/>
+
+                <filter name="group_by_shift"
+                        string="Shift"
+                        context="{'group_by': 'shift_id'}"/>
+                <filter name="group_by_shift_date"
+                        string="Work Date"
+                        context="{'group_by': 'shift_work_date'}"/>
+                <filter name="group_by_source"
+                        string="Source"
+                        context="{'group_by': 'source'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Review Action -->
+    <record id="action_hr_attendance_biometric_review" model="ir.actions.act_window">
+        <field name="name">Attendance Review</field>
+        <field name="res_model">hr.attendance</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('source', '=', 'biometric')]</field>
+        <field name="context">{'search_default_filter_biometric': 1}</field>
+    </record>
+
+</odoo>

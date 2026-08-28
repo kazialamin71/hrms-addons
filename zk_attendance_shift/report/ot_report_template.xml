@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="report_zk_ot_document" model="ir.ui.view">
+        <field name="name">report.zk.ot.document</field>
+        <field name="type">qweb</field>
+        <field name="arch" type="xml">
+            <t t-name="zk_attendance_shift.report_zk_ot_document">
+                <t t-call="web.html_container">
+                    <t t-foreach="docs" t-as="o">
+                        <t t-set="data" t-value="o._get_report_data()"/>
+                        <t t-call="web.external_layout">
+                            <div class="page">
+
+                                <!-- Header -->
+                                <div class="row mb-4">
+                                    <div class="col-12 text-center">
+                                        <h3 class="mb-0">Overtime Report</h3>
+                                    </div>
+                                </div>
+
+                                <div class="row mb-4">
+                                    <div class="col-6">
+                                        <table class="table table-sm table-borderless" style="width:auto">
+                                            <tr>
+                                                <td class="pe-3"><strong>Employee</strong></td>
+                                                <td>: <t t-esc="data['employee'].name"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>Department</strong></td>
+                                                <td>: <t t-esc="data['department'] or '-'"/></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                    <div class="col-6 text-end">
+                                        <table class="table table-sm table-borderless ms-auto" style="width:auto">
+                                            <tr>
+                                                <td class="pe-3"><strong>From</strong></td>
+                                                <td>: <t t-esc="data['date_from']"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td><strong>To</strong></td>
+                                                <td>: <t t-esc="data['date_to']"/></td>
+                                            </tr>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <!-- Section 1: Regular Overtime -->
+                                <t t-if="data['has_regular']">
+                                    <h5 class="mt-3 mb-2" style="border-bottom:2px solid #333; padding-bottom:4px;">
+                                        Regular Overtime
+                                    </h5>
+                                    <table class="table table-sm table-bordered" style="font-size:11px;">
+                                        <thead class="table-secondary">
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Day</th>
+                                                <th>Shift</th>
+                                                <th class="text-center">Check In</th>
+                                                <th class="text-center">Check Out</th>
+                                                <th class="text-center">Sched. Hrs</th>
+                                                <th class="text-center">Worked Hrs</th>
+                                                <th class="text-center">OT Hrs</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="data['regular_lines']" t-as="line">
+                                                <tr>
+                                                    <td><t t-esc="line['work_date']"/></td>
+                                                    <td><t t-esc="line['day_name']"/></td>
+                                                    <td><t t-esc="line['shift_name']"/></td>
+                                                    <td class="text-center"><t t-esc="line['check_in']"/></td>
+                                                    <td class="text-center"><t t-esc="line['check_out']"/></td>
+                                                    <td class="text-center"><t t-esc="line['scheduled_hours']"/></td>
+                                                    <td class="text-center"><t t-esc="line['worked_hours']"/></td>
+                                                    <td class="text-center"><strong><t t-esc="line['ot_hours']"/></strong></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot class="table-light">
+                                            <tr>
+                                                <td colspan="7" class="text-end">
+                                                    <strong>Total Regular OT
+                                                        (<t t-esc="data['total_regular_days']"/> day<t t-if="data['total_regular_days'] != 1">s</t>)
+                                                    </strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <strong><t t-esc="data['total_regular_hours']"/></strong>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+
+                                <!-- Section 2: Off-Day Duty -->
+                                <t t-if="data['has_offday']">
+                                    <h5 class="mt-4 mb-2" style="border-bottom:2px solid #0070c0; padding-bottom:4px; color:#0070c0;">
+                                        Off-Day Duty
+                                    </h5>
+                                    <table class="table table-sm table-bordered" style="font-size:11px;">
+                                        <thead style="background-color:#dce6f1;">
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Day</th>
+                                                <th>Shift</th>
+                                                <th class="text-center">Check In</th>
+                                                <th class="text-center">Check Out</th>
+                                                <th class="text-center">Sched. Hrs</th>
+                                                <th class="text-center">Worked Hrs</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="data['offday_lines']" t-as="line">
+                                                <tr>
+                                                    <td><t t-esc="line['work_date']"/></td>
+                                                    <td><t t-esc="line['day_name']"/></td>
+                                                    <td><t t-esc="line['shift_name']"/></td>
+                                                    <td class="text-center"><t t-esc="line['check_in']"/></td>
+                                                    <td class="text-center"><t t-esc="line['check_out']"/></td>
+                                                    <td class="text-center"><t t-esc="line['scheduled_hours']"/></td>
+                                                    <td class="text-center"><strong><t t-esc="line['worked_hours']"/></strong></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot style="background-color:#dce6f1;">
+                                            <tr>
+                                                <td colspan="6" class="text-end">
+                                                    <strong>Total Off-Day Duty
+                                                        (<t t-esc="data['total_offday_days']"/> day<t t-if="data['total_offday_days'] != 1">s</t>)
+                                                    </strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <strong><t t-esc="data['total_offday_hours']"/></strong>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+
+                                <!-- Section 3: Holiday Duty -->
+                                <t t-if="data['has_holiday']">
+                                    <h5 class="mt-4 mb-2" style="border-bottom:2px solid #c00000; padding-bottom:4px; color:#c00000;">
+                                        Holiday Duty
+                                    </h5>
+                                    <table class="table table-sm table-bordered" style="font-size:11px;">
+                                        <thead style="background-color:#fce4d6;">
+                                            <tr>
+                                                <th>Date</th>
+                                                <th>Day</th>
+                                                <th>Shift</th>
+                                                <th class="text-center">Check In</th>
+                                                <th class="text-center">Check Out</th>
+                                                <th class="text-center">Sched. Hrs</th>
+                                                <th class="text-center">Worked Hrs</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="data['holiday_lines']" t-as="line">
+                                                <tr>
+                                                    <td><t t-esc="line['work_date']"/></td>
+                                                    <td><t t-esc="line['day_name']"/></td>
+                                                    <td><t t-esc="line['shift_name']"/></td>
+                                                    <td class="text-center"><t t-esc="line['check_in']"/></td>
+                                                    <td class="text-center"><t t-esc="line['check_out']"/></td>
+                                                    <td class="text-center"><t t-esc="line['scheduled_hours']"/></td>
+                                                    <td class="text-center"><strong><t t-esc="line['worked_hours']"/></strong></td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                        <tfoot style="background-color:#fce4d6;">
+                                            <tr>
+                                                <td colspan="6" class="text-end">
+                                                    <strong>Total Holiday Duty
+                                                        (<t t-esc="data['total_holiday_days']"/> day<t t-if="data['total_holiday_days'] != 1">s</t>)
+                                                    </strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <strong><t t-esc="data['total_holiday_hours']"/></strong>
+                                                </td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </t>
+
+                                <!-- Summary Box -->
+                                <div class="mt-5" style="border:1px solid #333; border-radius:4px; padding:12px;">
+                                    <h5 class="mb-3">Summary</h5>
+                                    <table class="table table-sm mb-0" style="width:auto; min-width:340px; font-size:12px;">
+                                        <tbody>
+                                            <t t-if="data['has_regular']">
+                                                <tr>
+                                                    <td style="width:220px;">Regular Overtime
+                                                        (<t t-esc="data['total_regular_days']"/> day<t t-if="data['total_regular_days'] != 1">s</t>)
+                                                    </td>
+                                                    <td class="text-end"><strong><t t-esc="data['total_regular_hours']"/> hrs</strong></td>
+                                                </tr>
+                                            </t>
+                                            <t t-if="data['has_offday']">
+                                                <tr>
+                                                    <td>Off-Day Duty
+                                                        (<t t-esc="data['total_offday_days']"/> day<t t-if="data['total_offday_days'] != 1">s</t>)
+                                                    </td>
+                                                    <td class="text-end"><strong><t t-esc="data['total_offday_hours']"/> hrs</strong></td>
+                                                </tr>
+                                            </t>
+                                            <t t-if="data['has_holiday']">
+                                                <tr>
+                                                    <td>Holiday Duty
+                                                        (<t t-esc="data['total_holiday_days']"/> day<t t-if="data['total_holiday_days'] != 1">s</t>)
+                                                    </td>
+                                                    <td class="text-end"><strong><t t-esc="data['total_holiday_hours']"/> hrs</strong></td>
+                                                </tr>
+                                            </t>
+                                            <t t-if="not data['has_regular'] and not data['has_offday'] and not data['has_holiday']">
+                                                <tr>
+                                                    <td colspan="2" class="text-muted">No overtime recorded for this period.</td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+                        </t>
+                    </t>
+                </t>
+            </t>
+        </field>
+    </record>
+
+    <record id="action_report_zk_ot" model="ir.actions.report">
+        <field name="name">OT Report</field>
+        <field name="model">zk.ot.report.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">zk_attendance_shift.report_zk_ot_document</field>
+        <field name="report_file">zk_attendance_shift.report_zk_ot_document</field>
+        <field name="print_report_name">'OT Report - %s' % object.employee_id.name</field>
+        <field name="binding_model_id" eval="False"/>
+        <field name="paperformat_id" ref="base.paperformat_euro"/>
+    </record>
+
+</odoo>

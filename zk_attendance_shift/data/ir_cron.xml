@@ -1,0 +1,36 @@
+<odoo>
+    <!--
+    <record id="ir_cron_download_raw_punches" model="ir.cron">
+        <field name="name">Download Raw Biometric Punches</field>
+        <field name="model_id" ref="model_zk_biometric_device"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_download_raw_punches()</field>
+        <field name="interval_number">5</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+    -->
+
+    <record id="ir_cron_process_raw_punches" model="ir.cron">
+        <field name="name">Process Raw Punches to Attendance</field>
+        <field name="model_id" ref="model_zk_attendance_processor"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_process_raw_punches()</field>
+        <field name="interval_number">10</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+
+    <record id="ir_cron_auto_close_incomplete_attendance" model="ir.cron">
+        <field name="name">Auto Close Incomplete Biometric Attendance</field>
+        <field name="model_id" ref="hr_attendance.model_hr_attendance"/>
+        <field name="state">code</field>
+        <field name="code">model.cron_auto_close_incomplete_attendance()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="True"/>
+        <field name="user_id" ref="base.user_root"/>
+    </record>
+</odoo>

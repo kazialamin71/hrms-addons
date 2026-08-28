@@ -1,0 +1,13 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_zk_biometric_device_user,zk.biometric.device user,model_zk_biometric_device,hr.group_hr_user,1,1,1,1
+access_zk_raw_punch_user,zk.raw.punch user,model_zk_raw_punch,hr.group_hr_user,1,1,1,1
+access_hr_shift_template_user,hr.shift.template user,model_hr_shift_template,hr.group_hr_user,1,1,1,1
+access_hr_employee_shift_assignment_user,hr.employee.shift.assignment user,model_hr_employee_shift_assignment,hr.group_hr_user,1,1,1,1
+access_shift_mass_assign_wizard_user,shift.mass.assign.wizard user,model_shift_mass_assign_wizard,hr.group_hr_user,1,1,1,1
+access_zk_attendance_report_line_user,zk.attendance.report.line user,model_zk_attendance_report_line,hr.group_hr_user,1,1,1,1
+access_zk_attendance_report_wizard_user,zk.attendance.report.wizard user,model_zk_attendance_report_wizard,hr.group_hr_user,1,1,1,1
+access_zk_weekend_day_user,zk.weekend.day user,model_zk_weekend_day,hr.group_hr_user,1,1,1,1
+access_zk_roster_exception_user,zk.roster.exception user,model_zk_roster_exception,hr.group_hr_user,1,1,1,0
+access_zk_roster_exception_officer,zk.roster.exception officer,model_zk_roster_exception,hr_attendance.group_hr_attendance_officer,1,1,1,1
+access_zk_roster_exception_reject_wizard,zk.roster.exception.reject.wizard,model_zk_roster_exception_reject_wizard,hr.group_hr_user,1,1,1,1
+access_zk_ot_report_wizard_user,zk.ot.report.wizard user,model_zk_ot_report_wizard,hr_attendance.group_hr_attendance_officer,1,1,1,1
