@@ -16,6 +16,47 @@
                            string="Payslips"/>
                 </button>
             </xpath>
+            <xpath expr="//page[@name='hr_settings']/group[@name='settings_group']" position="inside">
+                <group string="Payroll" name="payroll_batch">
+                    <field name="payroll_group_id" options="{'no_create': True}"/>
+                    <field name="salary_hold"/>
+                    <field name="salary_hold_reason" invisible="not salary_hold"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <!-- Employee list: payroll group / salary held, multi-editable -->
+    <record id="view_employee_tree" model="ir.ui.view">
+        <field name="name">hr.employee.list.payroll.group</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <field name="department_id" position="after">
+                <field name="payroll_group_id" optional="show"
+                       groups="hr.group_hr_user"/>
+                <field name="salary_hold" optional="hide"
+                       groups="hr.group_hr_user"/>
+            </field>
+        </field>
+    </record>
+    <!-- Employee search: payroll group / salary held -->
+    <record id="view_employee_filter" model="ir.ui.view">
+        <field name="name">hr.employee.search.payroll.group</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <field name="department_id" position="after">
+                <field name="payroll_group_id" groups="hr.group_hr_user"/>
+            </field>
+            <filter name="my_team" position="before">
+                <filter name="salary_held" string="Salary Held"
+                        domain="[('salary_hold', '=', True)]"
+                        groups="hr.group_hr_user"/>
+                <filter name="group_by_payroll_group" string="Payroll Group"
+                        context="{'group_by': 'payroll_group_id'}"
+                        groups="hr.group_hr_user"/>
+                <separator/>
+            </filter>
         </field>
     </record>
 </odoo>

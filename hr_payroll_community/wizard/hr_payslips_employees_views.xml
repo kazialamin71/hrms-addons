@@ -16,10 +16,29 @@
                         payslips for all selected employee(s) based on the
                         dates
                         and credit note specified on Payslips Run.
+                        Pick a payroll group to load all of its employees;
+                        employees whose salary is held, who have left or
+                        have no running contract are left out.
                     </span>
+                    <group>
+                        <field name="payslip_run_id" invisible="1"/>
+                        <field name="payroll_group_id"
+                               options="{'no_create': True}"/>
+                    </group>
                     <separator string="Employees"/>
                     <newline/>
-                    <field name="employee_ids" nolabel="1"/>
+                    <field name="employee_ids" nolabel="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="job_title"/>
+                            <field name="department_id"/>
+                            <field name="payroll_group_id"/>
+                        </list>
+                    </field>
+                    <div invisible="not excluded_note">
+                        <separator string="Left Out"/>
+                        <field name="excluded_note" nolabel="1"/>
+                    </div>
                 </sheet>
             </form>
         </field>

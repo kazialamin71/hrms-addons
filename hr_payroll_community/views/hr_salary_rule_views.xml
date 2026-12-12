@@ -70,6 +70,7 @@
                 <group col="4">
                     <field name="code"/>
                     <field name="sequence"/>
+                    <field name="sheet_column"/>
                     <field name="active"/>
                     <field name="appears_on_payslip"/>
                     <field name="company_id" options="{'no_create': True}"

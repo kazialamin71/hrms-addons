@@ -154,6 +154,30 @@ class HrSalaryRule(models.Model):
                                 'input_id', string='Inputs',
                                 copy=True, help="Choose Hr Rule Input")
     note = fields.Text(string='Description', help="Description for Salary Rule")
+    sheet_column = fields.Selection(
+        selection=[
+            ('basic', 'Basic/Consult. (1)'),
+            ('house_rent', 'H-Rent (2)'),
+            ('medical', 'Medical (3)'),
+            ('arrear', 'Arrear (4)'),
+            ('interim', 'Interim Dearness Allow. (5)'),
+            ('others', 'Others (6)'),
+            ('pf_employer', 'P. Fund (9)'),
+            ('gins_employer', 'G.Ins (10)'),
+            ('cpf', 'CPF (11)'),
+            ('group_ins', 'Group Ins. (12)'),
+            ('cpf_loan', 'CPF Loan (13)'),
+            ('income_tax', 'Income Tax (14)'),
+            ('food', 'Food (15)'),
+            ('salary_advance', 'Salary Advance (16)'),
+            ('basic_deduction', 'Deduction from Basic (17)'),
+            ('stamp', 'Stamp (18)'),
+            ('net', 'Net Salary'),
+            ('none', 'Not on Salary Sheet'),
+        ],
+        string='Salary Sheet Column',
+        help="Column of the batch Salary Sheet report this rule is printed "
+             "in. Leave empty to place it by its rule code.")
 
     @api.constrains('parent_rule_id')
     def _check_parent_rule_id(self):

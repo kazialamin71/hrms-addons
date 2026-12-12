@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <search string="Search Payslip Batches">
                 <field name="name" string="Payslip Batches"/>
+                <field name="payroll_group_id"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
                 <filter string="Draft" name="draft"
@@ -25,6 +26,7 @@
         <field name="arch" type="xml">
             <list string="Payslips Batches">
                 <field name="name"/>
+                <field name="payroll_group_id"/>
                 <field name="date_start"/>
                 <field name="date_end"/>
                 <field name="credit_note"/>
@@ -102,6 +104,9 @@
                             <field name="date_end" class="oe_inline"
                                    readonly="state != 'draft'"/>
                         </div>
+                        <field name="payroll_group_id"
+                               readonly="state != 'draft'"
+                               options="{'no_create': True}"/>
                         <field name="credit_note" readonly="state != 'draft'"/>
                     </group>
                     <separator string="Payslips"/>

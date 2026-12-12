@@ -18,4 +18,57 @@
         <field name="report_file">hr_payroll_community.report_payslipdetails</field>
         <field name="print_report_name">('Payslip Details - %s' % (object.employee_id.name))</field>
     </record>
+
+    <!--Paper formats for the payslip batch reports-->
+    <record id="paperformat_batch_salary_sheet" model="report.paperformat">
+        <field name="name">Payroll Salary Sheet (Wide Landscape)</field>
+        <field name="format">custom</field>
+        <field name="page_height">390</field>
+        <field name="page_width">223</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">22</field>
+        <field name="margin_left">5</field>
+        <field name="margin_right">5</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+    <record id="paperformat_batch_bank_forwarding" model="report.paperformat">
+        <field name="name">Payroll Bank Forwarding (A4 Portrait)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">8</field>
+        <field name="margin_bottom">10</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">0</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!--Report action for the payslip batch Salary Sheet-->
+    <record id="action_report_batch_salary_sheet" model="ir.actions.report">
+        <field name="name">Salary Sheet</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_payroll_community.report_batch_salary_sheet</field>
+        <field name="report_file">hr_payroll_community.report_batch_salary_sheet</field>
+        <field name="paperformat_id" ref="paperformat_batch_salary_sheet"/>
+        <field name="binding_model_id" ref="model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">('Salary Sheet - %s' % (object.name))</field>
+    </record>
+    <!--Report action for the payslip batch Bank Forwarding-->
+    <record id="action_report_batch_bank_forwarding" model="ir.actions.report">
+        <field name="name">Bank Forwarding</field>
+        <field name="model">hr.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hr_payroll_community.report_batch_bank_forwarding</field>
+        <field name="report_file">hr_payroll_community.report_batch_bank_forwarding</field>
+        <field name="paperformat_id" ref="paperformat_batch_bank_forwarding"/>
+        <field name="binding_model_id" ref="model_hr_payslip_run"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">('Bank Forwarding - %s' % (object.name))</field>
+    </record>
 </odoo>

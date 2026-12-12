@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="payroll_group_general" model="hr.payroll.group">
+        <field name="name">General Hospital</field>
+        <field name="code">GEN</field>
+        <field name="sequence">1</field>
+    </record>
+    <record id="payroll_group_diagnostic" model="hr.payroll.group">
+        <field name="name">Diagnostic</field>
+        <field name="code">DIAG</field>
+        <field name="sequence">2</field>
+    </record>
+</odoo>

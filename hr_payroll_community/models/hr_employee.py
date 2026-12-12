@@ -20,7 +20,7 @@
 #    If not, see <http://www.gnu.org/licenses/>.
 #
 #############################################################################
-from odoo import fields, models
+from odoo import _, fields, models
 
 
 class HrEmployee(models.Model):
@@ -34,6 +34,40 @@ class HrEmployee(models.Model):
     payslip_count = fields.Integer(compute='_compute_payslip_count',
                                    string='Payslip Count',
                                    help="Set Payslip Count")
+    payroll_group_id = fields.Many2one(
+        'hr.payroll.group', string='Payroll Group', tracking=True,
+        groups='hr.group_hr_user',
+        help="Salary batch the employee is paid in (e.g. General, "
+             "Diagnostic). Generate Payslips loads employees by this group.")
+    salary_hold = fields.Boolean(
+        string='Salary Held', tracking=True, groups='hr.group_hr_user',
+        help="While checked, the employee is left out when payslips are "
+             "generated for a batch.")
+    salary_hold_reason = fields.Char(
+        string='Hold Reason', tracking=True, groups='hr.group_hr_user')
+
+    def _get_payroll_exclusion_reason(self, date_from, date_to):
+        """Why the employee must not be paid for the given period, or
+        False when they can be. Employees who left are archived, so they are
+        never offered; this also catches a departure date or a contract that
+        does not cover the period."""
+        self.ensure_one()
+        employee = self.sudo()
+        if not employee.active:
+            return _('archived (left the job)')
+        if employee.salary_hold:
+            return _('salary held') + (
+                ': %s' % employee.salary_hold_reason
+                if employee.salary_hold_reason else '')
+        if employee.departure_date and employee.departure_date < date_from:
+            return _('left on %s', employee.departure_date)
+        in_contract = employee.version_ids.filtered(
+            lambda v: v.contract_date_start
+            and v.contract_date_start <= date_to
+            and (not v.contract_date_end or v.contract_date_end >= date_from))
+        if not in_contract:
+            return _('no contract running in the period')
+        return False
 
     def _compute_payslip_count(self):
         """Function for count Payslips"""

@@ -15,3 +15,6 @@ access_hr_contract_advantage_template_hr_user,access.hr.contract.advantage.templ
 access_hr_payslip_employees,access.hr.payslip.employees,model_hr_payslip_employees,base.group_user,1,1,1,1
 access_hr_payslip_employees_community_user,access.community.user,model_hr_payslip_employees,hr_payroll_community.group_hr_payroll_community_user,1,1,1,1
 access_payslip_lines_contribution_register_community_user,access.payslip.lines.contribution.register.community.user,model_payslip_lines_contribution_register,hr_payroll_community.group_hr_payroll_community_user,1,1,1,1
+access_hr_payroll_group_community_user,access.hr.payroll.group.community.user,model_hr_payroll_group,hr_payroll_community.group_hr_payroll_community_user,1,0,0,0
+access_hr_payroll_group_community_manager,access.hr.payroll.group.community.manager,model_hr_payroll_group,hr_payroll_community.group_hr_payroll_community_manager,1,1,1,1
+access_hr_payroll_group_hr_user,access.hr.payroll.group.hr.user,model_hr_payroll_group,hr.group_hr_user,1,0,0,0
