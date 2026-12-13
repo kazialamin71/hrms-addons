@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_withdrawal_form_move" model="ir.ui.view">
+        <field name="name">pf.withdrawal.form.move</field>
+        <field name="model">pf.withdrawal</field>
+        <field name="inherit_id" ref="legh_provident_fund.view_pf_withdrawal_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_move" type="object"
+                        string="Journal Entry" invisible="not move_id"/>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <group invisible="not move_id">
+                    <field name="move_id"/>
+                    <field name="move_state"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_pf_loan_form_move" model="ir.ui.view">
+        <field name="name">pf.loan.form.move</field>
+        <field name="model">pf.loan</field>
+        <field name="inherit_id" ref="legh_provident_fund.view_pf_loan_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_move" type="object"
+                        string="Journal Entry" invisible="not move_id"/>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <group invisible="not move_id">
+                    <field name="move_id"/>
+                    <field name="move_state"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_pf_settlement_form_move" model="ir.ui.view">
+        <field name="name">pf.settlement.form.move</field>
+        <field name="model">pf.settlement</field>
+        <field name="inherit_id" ref="legh_provident_fund.view_pf_settlement_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_open_move" type="object"
+                        string="Journal Entry" invisible="not move_id"/>
+            </xpath>
+            <xpath expr="//sheet/group" position="after">
+                <group invisible="not move_id">
+                    <field name="move_id"/>
+                    <field name="move_state"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

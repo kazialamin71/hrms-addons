@@ -32,8 +32,25 @@
                ref="hr_payroll_community.hr_payslip_run_view_form"/>
         <field name="arch" type="xml">
             <field name="credit_note" position="before">
-                <field name="journal_id" readonly="state != 'draft'"/>
+                <field name="journal_id" readonly="move_id"/>
+                <field name="net_account_id" readonly="move_id"/>
+                <field name="voucher_date" readonly="move_id"
+                       placeholder="Batch end date"/>
+                <field name="move_id" invisible="not move_id"/>
+                <field name="move_state" invisible="not move_id"/>
             </field>
+            <xpath expr="//header" position="inside">
+                <button name="action_create_salary_voucher" type="object"
+                        string="Create Salary Voucher" class="oe_highlight"
+                        invisible="move_id or credit_note"
+                        groups="account.group_account_invoice,hr_payroll_community.group_hr_payroll_community_manager"/>
+                <button name="action_open_salary_voucher" type="object"
+                        string="Open Salary Voucher" invisible="not move_id"/>
+                <button name="action_remove_salary_voucher" type="object"
+                        string="Delete Voucher"
+                        invisible="not move_id or move_state == 'posted'"
+                        confirm="Delete the draft salary voucher of this batch?"/>
+            </xpath>
         </field>
     </record>
 </odoo>

@@ -32,10 +32,9 @@ class PfFiscalYear(models.Model):
     company_id = fields.Many2one(
         'res.company', default=lambda self: self.env.company)
 
-    _sql_constraints = [
-        ('name_uniq', 'unique(name, company_id)',
-         'A fiscal year with this name already exists.'),
-    ]
+    _name_uniq = models.Constraint(
+        'unique(name, company_id)',
+        'A fiscal year with this name already exists.')
 
     @api.model_create_multi
     def create(self, vals_list):

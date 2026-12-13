@@ -26,6 +26,18 @@
                 <field name="schedule_pay"/>
             </xpath>
             <xpath expr="//group[@name='contract']" position="after">
+                <group string="Salary Setup" name="legh_salary_setup">
+                    <field name="salary_type" widget="radio"/>
+                    <field name="hra_rate" invisible="salary_type != 'structure'"/>
+                    <field name="pf_eligible"/>
+                    <field name="pf_employee_rate" invisible="not pf_eligible"/>
+                    <field name="pf_employer_rate" invisible="not pf_eligible"/>
+                    <field name="gins_employee_amount"/>
+                    <field name="gins_employer_amount"/>
+                    <field name="stamp_amount"/>
+                </group>
+            </xpath>
+            <xpath expr="//group[@name='contract']" position="after">
                 <group string="Monthly Advantages in Cash" name='allowances'>
                     <label for="hra"/>
                     <div class="o_row">

@@ -15,3 +15,5 @@ access_pf_settlement_scheme_user,pf.settlement.scheme.user,model_pf_settlement_s
 access_pf_settlement_scheme_manager,pf.settlement.scheme.manager,model_pf_settlement_scheme,group_pf_manager,1,1,1,1
 access_pf_profit_run_manager,pf.profit.run.manager,model_pf_profit_run,group_pf_manager,1,1,1,1
 access_pf_contribution_import_user,pf.contribution.import.user,model_pf_contribution_import,group_pf_user,1,1,1,1
+access_pf_loan_user,pf.loan.user,model_pf_loan,group_pf_user,1,1,1,0
+access_pf_loan_manager,pf.loan.manager,model_pf_loan,group_pf_manager,1,1,1,1

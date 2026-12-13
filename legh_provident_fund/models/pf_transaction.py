@@ -24,6 +24,8 @@ class PfTransaction(models.Model):
          ('profit', 'Profit'),
          ('withdrawal', 'Withdrawal'),
          ('settlement', 'Settlement'),
+         ('loan', 'Loan Disbursement'),
+         ('loan_repayment', 'Loan Repayment'),
          ('adjustment', 'Adjustment')],
         required=True, default='contribution')
 
@@ -32,6 +34,13 @@ class PfTransaction(models.Model):
     employer_amount = fields.Monetary(string='Employer Contribution')
     profit_amount = fields.Monetary(string='Profit')
     withdrawal_amount = fields.Monetary(string='Withdrawal / Paid Out')
+    loan_amount = fields.Monetary(
+        string='Loan (+ given / - repaid)',
+        help='Movement of the loan taken against the PF balance: positive '
+             'when a loan is disbursed, negative when it is repaid. A loan '
+             'does not change the PF balance; it is owed back to it.')
+    loan_id = fields.Many2one('pf.loan', string='Loan', index=True,
+                              ondelete='cascade')
 
     source_ref = fields.Char(
         string='Source Reference', copy=False,

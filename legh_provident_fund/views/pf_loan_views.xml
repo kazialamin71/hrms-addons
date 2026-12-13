@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pf_loan_list" model="ir.ui.view">
+        <field name="name">pf.loan.list</field>
+        <field name="model">pf.loan</field>
+        <field name="arch" type="xml">
+            <list string="PF Loans" decoration-muted="state == 'closed'"
+                  decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="member_id"/>
+                <field name="member_code" optional="hide"/>
+                <field name="amount" sum="Total Loan"/>
+                <field name="installment_amount"/>
+                <field name="repaid_amount" sum="Repaid"/>
+                <field name="outstanding" sum="Outstanding"/>
+                <field name="state" widget="badge"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_loan_form" model="ir.ui.view">
+        <field name="name">pf.loan.form</field>
+        <field name="model">pf.loan</field>
+        <field name="arch" type="xml">
+            <form string="PF Loan">
+                <header>
+                    <button name="action_approve" type="object" string="Approve"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_disburse" type="object" string="Disburse"
+                            class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_reset_draft" type="object"
+                            string="Reset to Draft"
+                            invisible="state not in ('approved', 'disbursed')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,approved,disbursed,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="member_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="available_balance"
+                                   invisible="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="is_opening" readonly="state != 'draft'"/>
+                            <field name="reason"/>
+                        </group>
+                        <group>
+                            <field name="installment_amount"
+                                   readonly="state == 'closed'"/>
+                            <field name="installment_count"/>
+                            <field name="repayment_start"
+                                   readonly="state == 'closed'"/>
+                            <field name="repaid_amount"/>
+                            <field name="outstanding"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        A loan does not reduce the PF balance; it is owed back
+                        to the fund. The installment is deducted through
+                        payroll (salary sheet column "CPF Loan (13)") and
+                        anything still owed is recovered at final settlement.
+                    </p>
+                    <notebook>
+                        <page string="Movements" name="movements">
+                            <field name="transaction_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="entry_type"/>
+                                    <field name="loan_amount" sum="Outstanding"/>
+                                    <field name="description"/>
+                                    <field name="source_ref"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pf_loan_search" model="ir.ui.view">
+        <field name="name">pf.loan.search</field>
+        <field name="model">pf.loan</field>
+        <field name="arch" type="xml">
+            <search string="PF Loans">
+                <field name="member_id"/>
+                <field name="name"/>
+                <filter name="running" string="Running"
+                        domain="[('state', '=', 'disbursed')]"/>
+                <filter name="closed" string="Repaid"
+                        domain="[('state', '=', 'closed')]"/>
+                <separator/>
+                <filter name="group_state" string="Status"
+                        context="{'group_by': 'state'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pf_loan" model="ir.actions.act_window">
+        <field name="name">PF Loans</field>
+        <field name="res_model">pf.loan</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_pf_loan_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a loan against PF</p>
+            <p>The installment is deducted through payroll; tick "Existing
+                Loan" for loans given before this system.</p>
+        </field>
+    </record>
+</odoo>

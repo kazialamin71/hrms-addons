@@ -45,6 +45,7 @@
                         </group>
                         <group>
                             <field name="current_balance"/>
+                            <field name="available_balance"/>
                             <field name="amount" readonly="state != 'draft'"/>
                             <field name="currency_id" invisible="1"/>
                         </group>

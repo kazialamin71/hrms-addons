@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- noupdate="0": the formula is reset on every upgrade. -->
+    <data noupdate="0">
+        <record id="legh_rule_cpf_loan" model="hr.salary.rule">
+            <field name="name">CPF Loan Installment</field>
+            <field name="code">CPF_LOAN</field>
+            <field name="sequence" eval="220"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">cpf_loan</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(employee.pf_loan_installment(payslip.date_to))</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -employee.pf_loan_installment(payslip.date_to)</field>
+        </record>
+
+        <record id="hr_payroll_community.structure_legh_standard" model="hr.payroll.structure">
+            <field name="rule_ids" eval="[(4, ref('legh_rule_cpf_loan'))]"/>
+        </record>
+    </data>
+</odoo>

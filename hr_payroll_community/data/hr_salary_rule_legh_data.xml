@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        LEGH standard salary rules (Salary Sheet columns 1-20).
+        noupdate="0": every module upgrade resets these formulas, so change
+        them here and upgrade, not in the UI. Amounts per employee come from
+        the employee's contract (Payroll tab); monthly figures (arrear, food,
+        salary advance, absence...) are entered as payslip inputs.
+
+        Net = Basic + Allowances + Company PF + Company G.Ins
+              - (CPF both shares + Group Ins both shares + other deductions)
+            = Gross - own PF - own G.Ins - other deductions
+    -->
+    <data noupdate="0">
+        <record id="legh_rule_basic" model="hr.salary.rule">
+            <field name="name">Basic / Consolidated</field>
+            <field name="code">BASIC</field>
+            <field name="sequence" eval="10"/>
+            <field name="category_id" ref="hr_payroll_community.BASIC"/>
+            <field name="sheet_column">basic</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.wage</field>
+        </record>
+        <record id="legh_rule_hra" model="hr.salary.rule">
+            <field name="name">House Rent</field>
+            <field name="code">HRA</field>
+            <field name="sequence" eval="20"/>
+            <field name="category_id" ref="hr_payroll_community.ALW"/>
+            <field name="sheet_column">house_rent</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.salary_type == 'structure'</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.compute_hra_amount()</field>
+        </record>
+        <record id="legh_rule_medical" model="hr.salary.rule">
+            <field name="name">Medical Allowance</field>
+            <field name="code">MEDICAL</field>
+            <field name="sequence" eval="30"/>
+            <field name="category_id" ref="hr_payroll_community.ALW"/>
+            <field name="sheet_column">medical</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.medical_allowance)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.medical_allowance</field>
+        </record>
+        <record id="legh_rule_arrear" model="hr.salary.rule">
+            <field name="name">Arrear</field>
+            <field name="code">ARREAR</field>
+            <field name="sequence" eval="40"/>
+            <field name="category_id" ref="hr_payroll_community.ALW"/>
+            <field name="sheet_column">arrear</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.ARREAR and inputs.ARREAR.amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = inputs.ARREAR.amount</field>
+        </record>
+        <record id="legh_input_arrear" model="hr.rule.input">
+            <field name="name">Arrear</field>
+            <field name="code">ARREAR</field>
+            <field name="input_id" ref="legh_rule_arrear"/>
+        </record>
+        <record id="legh_rule_da" model="hr.salary.rule">
+            <field name="name">Interim Dearness Allowance</field>
+            <field name="code">DA</field>
+            <field name="sequence" eval="50"/>
+            <field name="category_id" ref="hr_payroll_community.ALW"/>
+            <field name="sheet_column">interim</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.da)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.da</field>
+        </record>
+        <record id="legh_rule_other" model="hr.salary.rule">
+            <field name="name">Other Allowance</field>
+            <field name="code">OTHER</field>
+            <field name="sequence" eval="60"/>
+            <field name="category_id" ref="hr_payroll_community.ALW"/>
+            <field name="sheet_column">others</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.compute_other_allowance() or (inputs.OTHER_ALW and inputs.OTHER_ALW.amount))</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.compute_other_allowance() + (inputs.OTHER_ALW and inputs.OTHER_ALW.amount or 0.0)</field>
+        </record>
+        <record id="legh_input_other_alw" model="hr.rule.input">
+            <field name="name">Other Allowance (this month)</field>
+            <field name="code">OTHER_ALW</field>
+            <field name="input_id" ref="legh_rule_other"/>
+        </record>
+        <record id="legh_rule_gross" model="hr.salary.rule">
+            <field name="name">Gross Salary</field>
+            <field name="code">GROSS</field>
+            <field name="sequence" eval="100"/>
+            <field name="category_id" ref="hr_payroll_community.GROSS"/>
+            <field name="sheet_column">none</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.BASIC + categories.ALW</field>
+        </record>
+        <record id="legh_rule_pf_er" model="hr.salary.rule">
+            <field name="name">P. Fund (Company Share)</field>
+            <field name="code">PF_ER</field>
+            <field name="sequence" eval="110"/>
+            <field name="category_id" ref="hr_payroll_community.COMP"/>
+            <field name="sheet_column">pf_employer</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.pf_eligible</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.compute_pf_employer()</field>
+        </record>
+        <record id="legh_rule_gins_er" model="hr.salary.rule">
+            <field name="name">Group Insurance (Company Share)</field>
+            <field name="code">GINS_ER</field>
+            <field name="sequence" eval="120"/>
+            <field name="category_id" ref="hr_payroll_community.COMP"/>
+            <field name="sheet_column">gins_employer</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.gins_employer_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = contract.gins_employer_amount</field>
+        </record>
+        <record id="legh_rule_cpf" model="hr.salary.rule">
+            <field name="name">CPF (Employee + Company)</field>
+            <field name="code">CPF</field>
+            <field name="sequence" eval="200"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">cpf</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = contract.pf_eligible</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.compute_pf_employee() + contract.compute_pf_employer())</field>
+        </record>
+        <record id="legh_rule_group_ins" model="hr.salary.rule">
+            <field name="name">Group Insurance (Employee + Company)</field>
+            <field name="code">GROUP_INS</field>
+            <field name="sequence" eval="210"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">group_ins</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.gins_employee_amount or contract.gins_employer_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.gins_employee_amount + contract.gins_employer_amount)</field>
+        </record>
+        <record id="legh_rule_tax" model="hr.salary.rule">
+            <field name="name">Income Tax (TDS)</field>
+            <field name="code">TAX</field>
+            <field name="sequence" eval="230"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">income_tax</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.income_tax_amount or (inputs.TAX and inputs.TAX.amount))</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -(contract.income_tax_amount + (inputs.TAX and inputs.TAX.amount or 0.0))</field>
+        </record>
+        <record id="legh_input_tax" model="hr.rule.input">
+            <field name="name">Income Tax (extra this month)</field>
+            <field name="code">TAX</field>
+            <field name="input_id" ref="legh_rule_tax"/>
+        </record>
+        <record id="legh_rule_food" model="hr.salary.rule">
+            <field name="name">Food</field>
+            <field name="code">FOOD</field>
+            <field name="sequence" eval="240"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">food</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.FOOD and inputs.FOOD.amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -inputs.FOOD.amount</field>
+        </record>
+        <record id="legh_input_food" model="hr.rule.input">
+            <field name="name">Food</field>
+            <field name="code">FOOD</field>
+            <field name="input_id" ref="legh_rule_food"/>
+        </record>
+        <record id="legh_rule_sar" model="hr.salary.rule">
+            <field name="name">Salary Advance</field>
+            <field name="code">SAR</field>
+            <field name="sequence" eval="250"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">salary_advance</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.SAR and inputs.SAR.amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -inputs.SAR.amount</field>
+        </record>
+        <record id="legh_input_sar" model="hr.rule.input">
+            <field name="name">Salary Advance</field>
+            <field name="code">SAR</field>
+            <field name="input_id" ref="legh_rule_sar"/>
+        </record>
+        <record id="legh_rule_absent" model="hr.salary.rule">
+            <field name="name">Deduction from Basic</field>
+            <field name="code">DED_BASIC</field>
+            <field name="sequence" eval="260"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">basic_deduction</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(inputs.DED_BASIC and inputs.DED_BASIC.amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -inputs.DED_BASIC.amount</field>
+        </record>
+        <record id="legh_input_ded_basic" model="hr.rule.input">
+            <field name="name">Deduction from Basic (absence etc.)</field>
+            <field name="code">DED_BASIC</field>
+            <field name="input_id" ref="legh_rule_absent"/>
+        </record>
+        <record id="legh_rule_stamp" model="hr.salary.rule">
+            <field name="name">Revenue Stamp</field>
+            <field name="code">STAMP</field>
+            <field name="sequence" eval="270"/>
+            <field name="category_id" ref="hr_payroll_community.DED"/>
+            <field name="sheet_column">stamp</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">python</field>
+            <field name="condition_python">result = bool(contract.stamp_amount)</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = -contract.stamp_amount</field>
+        </record>
+        <record id="legh_rule_net" model="hr.salary.rule">
+            <field name="name">Net Salary</field>
+            <field name="code">NET</field>
+            <field name="sequence" eval="300"/>
+            <field name="category_id" ref="hr_payroll_community.NET"/>
+            <field name="sheet_column">net</field>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="condition_select">none</field>
+            <field name="amount_select">code</field>
+            <field name="amount_python_compute">result = categories.BASIC + categories.ALW + categories.COMP + categories.DED</field>
+            <field name="register_id" ref="contribution_register_employees"/>
+        </record>
+
+        <record id="structure_legh_standard" model="hr.payroll.structure">
+            <field name="name">LEGH Standard Salary</field>
+            <field name="code">LEGH</field>
+            <field name="parent_id" eval="False"/>
+            <field name="company_id" ref="base.main_company"/>
+            <field name="note">Basic + 55% House Rent or Consolidated (Gross) salary, PF, group insurance and the LEGH salary sheet deductions. Set per employee on the contract (Payroll tab).</field>
+            <!-- (4, id) only adds: rules added by other modules (CPF Loan) stay. -->
+            <field name="rule_ids" eval="[(4, ref('legh_rule_basic')), (4, ref('legh_rule_hra')), (4, ref('legh_rule_medical')), (4, ref('legh_rule_arrear')), (4, ref('legh_rule_da')), (4, ref('legh_rule_other')), (4, ref('legh_rule_gross')), (4, ref('legh_rule_pf_er')), (4, ref('legh_rule_gins_er')), (4, ref('legh_rule_cpf')), (4, ref('legh_rule_group_ins')), (4, ref('legh_rule_tax')), (4, ref('legh_rule_food')), (4, ref('legh_rule_sar')), (4, ref('legh_rule_absent')), (4, ref('legh_rule_stamp')), (4, ref('legh_rule_net'))]"/>
+        </record>
+    </data>
+</odoo>

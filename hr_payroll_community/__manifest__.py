@@ -45,6 +45,7 @@
         'data/ir_sequence_data.xml',
         'data/hr_payroll_community_data.xml',
         'data/hr_payroll_group_data.xml',
+        'data/hr_salary_rule_legh_data.xml',
         'wizard/hr_payslips_employees_views.xml',
         'wizard/payslip_lines_contribution_register_views.xml',
         'report/hr_payroll_report.xml',

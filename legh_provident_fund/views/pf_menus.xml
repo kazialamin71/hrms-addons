@@ -17,6 +17,9 @@
     <menuitem id="menu_pf_withdrawals" name="Withdrawals"
               parent="menu_pf_operations" action="action_pf_withdrawal"
               sequence="30"/>
+    <menuitem id="menu_pf_loans" name="PF Loans"
+              parent="menu_pf_operations" action="action_pf_loan"
+              sequence="35"/>
     <menuitem id="menu_pf_profit_run" name="Generate Profit"
               parent="menu_pf_operations" action="action_pf_profit_run"
               groups="group_pf_manager" sequence="40"/>

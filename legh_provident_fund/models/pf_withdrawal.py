@@ -22,6 +22,8 @@ class PfWithdrawal(models.Model):
     reason = fields.Char(tracking=True)
     current_balance = fields.Monetary(
         related='member_id.current_balance', string='Balance Before')
+    available_balance = fields.Monetary(
+        related='member_id.available_balance', string='Available Balance')
     transaction_id = fields.Many2one('pf.transaction', copy=False, readonly=True)
     state = fields.Selection(
         [('draft', 'Draft'),
@@ -50,20 +52,22 @@ class PfWithdrawal(models.Model):
         for wd in self:
             if wd.member_id.state != 'active':
                 raise UserError('Only active members can withdraw.')
-            if wd.amount > wd.member_id.current_balance:
+            if wd.amount > wd.member_id.available_balance:
                 raise UserError(
-                    'Withdrawal (%s) exceeds the current balance (%s).'
-                    % (wd.amount, wd.member_id.current_balance))
+                    'Withdrawal (%s) exceeds the available balance (%s: '
+                    'current balance less outstanding loan).'
+                    % (wd.amount, wd.member_id.available_balance))
             wd.state = 'approved'
 
     def action_pay(self):
         for wd in self:
             if wd.state != 'approved':
                 raise UserError('Approve the withdrawal before paying.')
-            if wd.amount > wd.member_id.current_balance:
+            if wd.amount > wd.member_id.available_balance:
                 raise UserError(
-                    'Withdrawal (%s) exceeds the current balance (%s).'
-                    % (wd.amount, wd.member_id.current_balance))
+                    'Withdrawal (%s) exceeds the available balance (%s: '
+                    'current balance less outstanding loan).'
+                    % (wd.amount, wd.member_id.available_balance))
             txn = self.env['pf.transaction'].create({
                 'member_id': wd.member_id.id,
                 'date': wd.date,

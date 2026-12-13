@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_hr_payroll_voucher_account_user,hr.payroll.voucher.account.user,model_hr_payroll_voucher_account,hr_payroll_community.group_hr_payroll_community_user,1,0,0,0
+access_hr_payroll_voucher_account_manager,hr.payroll.voucher.account.manager,model_hr_payroll_voucher_account,hr_payroll_community.group_hr_payroll_community_manager,1,1,1,1
+access_hr_payroll_voucher_account_account,hr.payroll.voucher.account.account,model_hr_payroll_voucher_account,account.group_account_manager,1,1,1,1

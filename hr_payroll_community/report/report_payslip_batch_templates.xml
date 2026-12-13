@@ -68,7 +68,7 @@
                                     <th>Deduction from Basic (17)</th>
                                     <th>Stamp (18)</th>
                                     <th>Total Deduction 19= (11+12+13+14+15+16+17+18)</th>
-                                    <th>Net Salary (Cr.to-Account) 20= (8-19)</th>
+                                    <th>Net Salary (Cr.to-Account) 20= (8+9+10-19)</th>
                                 </tr>
                             </thead>
                             <tbody>

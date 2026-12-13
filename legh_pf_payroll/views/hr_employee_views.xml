@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_pf_member" model="ir.ui.view">
+        <field name="name">hr.employee.form.pf.member</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr_payroll_community.view_employee_form"/>
+        <field name="arch" type="xml">
+            <field name="salary_hold" position="before">
+                <field name="pf_member_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="action_create_pf_members" model="ir.actions.server">
+        <field name="name">Create PF Members</field>
+        <field name="model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_model_id" ref="hr.model_hr_employee"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('legh_provident_fund.group_pf_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_pf_members()</field>
+    </record>
+</odoo>

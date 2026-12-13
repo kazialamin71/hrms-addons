@@ -58,6 +58,8 @@ class PfMember(models.Model):
     transaction_ids = fields.One2many('pf.transaction', 'member_id')
     year_ids = fields.One2many('pf.member.year', 'member_id')
     withdrawal_ids = fields.One2many('pf.withdrawal', 'member_id')
+    loan_ids = fields.One2many('pf.loan', 'member_id')
+    loan_count = fields.Integer(compute='_compute_counts')
     settlement_id = fields.Many2one('pf.settlement', copy=False)
 
     transaction_count = fields.Integer(compute='_compute_counts')
@@ -76,13 +78,19 @@ class PfMember(models.Model):
         string='Total Withdrawn', compute='_compute_balances', store=True)
     current_balance = fields.Monetary(
         string='Current Balance', compute='_compute_balances', store=True)
+    loan_outstanding = fields.Monetary(
+        string='Loan Outstanding', compute='_compute_balances', store=True,
+        help='Loan taken against the PF balance and not yet repaid.')
+    available_balance = fields.Monetary(
+        string='Available Balance', compute='_compute_balances', store=True,
+        help='Current balance less the outstanding loan: the most that can '
+             'be withdrawn or lent now.')
     tenure_years = fields.Float(
         string='Tenure (years)', compute='_compute_tenure')
 
-    _sql_constraints = [
-        ('member_code_uniq', 'unique(member_code, company_id)',
-         'The member code must be unique.'),
-    ]
+    _member_code_uniq = models.Constraint(
+        'unique(member_code, company_id)',
+        'The member code must be unique.')
 
     @api.model
     def _default_rate(self, key, fallback):
@@ -92,7 +100,8 @@ class PfMember(models.Model):
     @api.depends('transaction_ids.state', 'transaction_ids.own_amount',
                  'transaction_ids.employer_amount',
                  'transaction_ids.profit_amount',
-                 'transaction_ids.withdrawal_amount')
+                 'transaction_ids.withdrawal_amount',
+                 'transaction_ids.loan_amount')
     def _compute_balances(self):
         """Balances derive purely from posted transactions.
 
@@ -114,12 +123,16 @@ class PfMember(models.Model):
             member.current_balance = (
                 member.total_own + member.total_employer
                 + member.total_profit - member.total_withdrawal)
+            member.loan_outstanding = sum(posted.mapped('loan_amount'))
+            member.available_balance = (
+                member.current_balance - member.loan_outstanding)
 
-    @api.depends('transaction_ids', 'withdrawal_ids')
+    @api.depends('transaction_ids', 'withdrawal_ids', 'loan_ids')
     def _compute_counts(self):
         for member in self:
             member.transaction_count = len(member.transaction_ids)
             member.withdrawal_count = len(member.withdrawal_ids)
+            member.loan_count = len(member.loan_ids)
 
     @api.depends('date_of_joining', 'pf_start_date', 'state',
                  'settlement_id.settlement_date')
@@ -193,12 +206,18 @@ class PfMember(models.Model):
         Everything posted before the year starts, plus any ``opening`` entry
         dated within the year (opening always counts as pre-year money).
         """
+        return self._balance_carried_into(fy.date_start, fy.date_end)
+
+    def _balance_carried_into(self, date_start, date_end):
+        """Balance carried into the period ``date_start``..``date_end``
+        (a fiscal year or a half of it): everything posted before it starts
+        plus any ``opening`` entry dated inside it."""
         self.ensure_one()
         posted = self.transaction_ids.filtered(lambda t: t.state == 'posted')
         carried = posted.filtered(lambda t: (
-            t.date < fy.date_start
+            t.date < date_start
             or (t.entry_type == 'opening'
-                and fy.date_start <= t.date <= fy.date_end)))
+                and date_start <= t.date <= date_end)))
         return sum(t.own_amount + t.employer_amount + t.profit_amount
                    - t.withdrawal_amount for t in carried)
 
@@ -242,6 +261,17 @@ class PfMember(models.Model):
             'type': 'ir.actions.act_window',
             'name': 'Transactions',
             'res_model': 'pf.transaction',
+            'view_mode': 'list,form',
+            'domain': [('member_id', '=', self.id)],
+            'context': {'default_member_id': self.id},
+        }
+
+    def action_open_loans(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'PF Loans',
+            'res_model': 'pf.loan',
             'view_mode': 'list,form',
             'domain': [('member_id', '=', self.id)],
             'context': {'default_member_id': self.id},

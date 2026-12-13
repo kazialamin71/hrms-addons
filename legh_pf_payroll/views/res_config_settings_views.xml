@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_pf_account" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.pf.account</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="legh_provident_fund.res_config_settings_view_form_pf"/>
+        <field name="arch" type="xml">
+            <block name="pf_api_container" position="before">
+                <block title="Accounting" name="pf_account_container">
+                    <setting string="Provident Fund Account"
+                             help="PF liability, e.g. 112431 Provident Fund (CPF). Debited when PF money is paid out.">
+                        <field name="pf_account_id"/>
+                    </setting>
+                    <setting string="PF Payment Journal"
+                             help="Bank / cash journal withdrawals, loans and settlements are paid from.">
+                        <field name="pf_journal_id"/>
+                    </setting>
+                    <setting string="PF Loan Account"
+                             help="Receivable for loans against PF. Map the 'CPF Loan (13)' salary voucher column to the same account.">
+                        <field name="pf_loan_account_id"/>
+                    </setting>
+                    <setting string="PF Forfeiture Account"
+                             help="Credited with the employer share a leaving member does not receive.">
+                        <field name="pf_forfeit_account_id"/>
+                    </setting>
+                </block>
+            </block>
+        </field>
+    </record>
+</odoo>

@@ -4,16 +4,25 @@
         <field name="name">pf.profit.run.form</field>
         <field name="model">pf.profit.run</field>
         <field name="arch" type="xml">
-            <form string="Generate Yearly Profit">
+            <form string="Generate Profit">
                 <group>
                     <field name="fiscal_year_id"/>
+                    <field name="period"/>
+                    <label for="date_start" string="Period Dates"/>
+                    <div class="o_row" invisible="not fiscal_year_id">
+                        <field name="date_start" readonly="1"/> -
+                        <field name="date_end" readonly="1"/>
+                    </div>
                     <field name="profit_rate"/>
                     <field name="force_regenerate"/>
                 </group>
                 <p class="text-muted">
-                    Profit is calculated as the rate above applied to each
-                    active member's opening balance for the selected fiscal
-                    year.
+                    Profit is the rate above applied to each active
+                    member's balance at the start of the chosen period
+                    (the full fiscal year, or its first / second half).
+                    Enter the rate for that period, e.g. half of the yearly
+                    rate for a half-year. Profit is recorded in the PF
+                    ledger only; no journal entry is made.
                 </p>
                 <footer>
                     <button name="action_generate" type="object"
@@ -26,7 +35,7 @@
     </record>
 
     <record id="action_pf_profit_run" model="ir.actions.act_window">
-        <field name="name">Generate Yearly Profit</field>
+        <field name="name">Generate Profit</field>
         <field name="res_model">pf.profit.run</field>
         <field name="view_mode">form</field>
         <field name="target">new</field>

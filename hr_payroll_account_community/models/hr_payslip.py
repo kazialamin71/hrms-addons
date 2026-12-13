@@ -86,7 +86,9 @@ class HrPayslip(models.Model):
          (journal entry),and posts it. If necessary, adjustment entries are
          added to balance the debit and credit amounts."""
         res = super(HrPayslip, self).action_payslip_done()
-        for slip in self:
+        # Payslips of a batch are booked together by the batch salary
+        # voucher (Create Salary Voucher), not one entry per payslip.
+        for slip in self.filtered(lambda s: not s.payslip_run_id):
             line_ids = []
             debit_sum = 0.0
             credit_sum = 0.0

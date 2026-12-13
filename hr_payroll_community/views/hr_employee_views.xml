@@ -16,6 +16,44 @@
                            string="Payslips"/>
                 </button>
             </xpath>
+            <xpath expr="//page[@name='payroll_information']/group[@name='payroll_group']" position="after">
+                <group name="legh_salary_setup">
+                    <field name="uses_legh_structure" invisible="1"/>
+                    <group string="Salary Setup" name="salary_setup">
+                        <field name="struct_id" options="{'no_create': True}"
+                               placeholder="From the contract template"/>
+                        <field name="salary_type" widget="radio"
+                               invisible="not uses_legh_structure"/>
+                        <field name="hra_rate" invisible="not uses_legh_structure or salary_type != 'structure'"/>
+                        <field name="hra" string="Fixed House Rent"
+                               invisible="not uses_legh_structure or salary_type != 'structure'"
+                               help="Leave 0 to use the House Rent %."/>
+                        <field name="medical_allowance" invisible="not uses_legh_structure"/>
+                        <field name="da" string="Interim / Dearness Allow."/>
+                        <field name="other_allowance" invisible="not uses_legh_structure"/>
+                        <field name="income_tax_amount" invisible="not uses_legh_structure"/>
+                        <field name="stamp_amount" invisible="not uses_legh_structure"/>
+                    </group>
+                    <group string="Provident Fund &amp; Group Insurance" name="pf_setup"
+                           invisible="not uses_legh_structure">
+                        <field name="pf_eligible"/>
+                        <field name="pf_base_amount" invisible="not pf_eligible"
+                               placeholder="Wage"/>
+                        <field name="pf_employee_rate" invisible="not pf_eligible"/>
+                        <field name="pf_employer_rate" invisible="not pf_eligible"/>
+                        <field name="gins_employee_amount"/>
+                        <field name="gins_employer_amount"/>
+                    </group>
+                    <group string="Monthly Preview" name="salary_preview"
+                           invisible="not uses_legh_structure">
+                        <field name="hra_amount" invisible="salary_type != 'structure'"/>
+                        <field name="estimated_gross"/>
+                        <field name="pf_employee_amount" invisible="not pf_eligible"/>
+                        <field name="pf_employer_amount" invisible="not pf_eligible"/>
+                        <field name="estimated_net"/>
+                    </group>
+                </group>
+            </xpath>
             <xpath expr="//page[@name='hr_settings']/group[@name='settings_group']" position="inside">
                 <group string="Payroll" name="payroll_batch">
                     <field name="payroll_group_id" options="{'no_create': True}"/>

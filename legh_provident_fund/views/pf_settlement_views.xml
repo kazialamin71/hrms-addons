@@ -66,6 +66,7 @@
                             <field name="profit_payable"/>
                         </group>
                         <group>
+                            <field name="loan_recovered"/>
                             <field name="forfeited_amount"/>
                             <field name="net_payable" class="oe_subtotal_footer"/>
                         </group>

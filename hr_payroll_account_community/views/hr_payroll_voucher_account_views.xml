@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_payroll_voucher_account_view_list" model="ir.ui.view">
+        <field name="name">hr.payroll.voucher.account.view.list</field>
+        <field name="model">hr.payroll.voucher.account</field>
+        <field name="arch" type="xml">
+            <list string="Salary Voucher Accounts" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="sheet_column"/>
+                <field name="side"/>
+                <field name="account_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="hr_payroll_voucher_account_action" model="ir.actions.act_window">
+        <field name="name">Salary Voucher Accounts</field>
+        <field name="res_model">hr.payroll.voucher.account</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Map salary sheet columns to accounts</p>
+            <p>For example: Basic, H-Rent, Medical, Arrear, Interim, Others
+                to 210100 Salaries &amp; Allowances Exp.; P. Fund (9) to 21013
+                Company PF Contribution Expenses; CPF (11) to 112431 Provident
+                Fund (CPF); Food (15) to 3008210 Food From Employees; Income
+                Tax (14) to 211807 Provision for TDS (Salary). Net salary goes
+                to the batch's Net Salary Account.</p>
+        </field>
+    </record>
+    <menuitem id="menu_hr_payroll_voucher_account"
+              action="hr_payroll_voucher_account_action"
+              parent="hr_payroll_community.menu_hr_payroll_community_configuration"
+              sequence="45"/>
+</odoo>

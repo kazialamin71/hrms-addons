@@ -43,6 +43,9 @@ class PfSettlement(models.Model):
     own_payable = fields.Monetary(compute='_compute_amounts', store=True)
     employer_payable = fields.Monetary(compute='_compute_amounts', store=True)
     profit_payable = fields.Monetary(compute='_compute_amounts', store=True)
+    loan_recovered = fields.Monetary(
+        string='Loan Recovered', compute='_compute_amounts', store=True,
+        help='Outstanding PF loan recovered out of the payout.')
     net_payable = fields.Monetary(
         string='Net Payable', compute='_compute_amounts', store=True)
     forfeited_amount = fields.Monetary(
@@ -81,6 +84,7 @@ class PfSettlement(models.Model):
                  'member_id.total_profit',
                  'member_id.transaction_ids.entry_type',
                  'member_id.transaction_ids.withdrawal_amount',
+                 'member_id.transaction_ids.loan_amount',
                  'member_id.transaction_ids.state')
     def _compute_amounts(self):
         for stl in self:
@@ -104,8 +108,15 @@ class PfSettlement(models.Model):
                 member.total_profit * (scheme.profit_pct / 100.0))
             net = (stl.own_payable + stl.employer_payable
                    + stl.profit_payable - prior_wd)
-            stl.net_payable = max(net, 0.0)
-            stl.forfeited_amount = stl.balance_before - stl.net_payable
+            # A loan still owed is recovered from what the member gets
+            # (the settlement's own recovery entry is excluded, as above).
+            loan_out = sum(member.transaction_ids.filtered(
+                lambda t: t.state == 'posted'
+                and t.source_ref != stl.name).mapped('loan_amount'))
+            stl.loan_recovered = min(max(loan_out, 0.0), max(net, 0.0))
+            stl.net_payable = max(net - stl.loan_recovered, 0.0)
+            stl.forfeited_amount = (stl.balance_before - stl.net_payable
+                                    - stl.loan_recovered)
 
     @api.onchange('member_id')
     def _onchange_member_id(self):
@@ -141,6 +152,16 @@ class PfSettlement(models.Model):
             if stl.state != 'confirmed':
                 raise UserError('Confirm the settlement before paying.')
             balance = stl.member_id.current_balance
+            if stl.loan_recovered:
+                remaining = stl.loan_recovered
+                for loan in stl.member_id.loan_ids.filtered(
+                        lambda l: l.state == 'disbursed').sorted('date'):
+                    part = min(remaining, loan.outstanding)
+                    if part > 0:
+                        loan._register_repayment(
+                            part, stl.settlement_date, stl.name,
+                            'Recovered from PF settlement %s' % stl.name)
+                        remaining -= part
             txn = self.env['pf.transaction'].create({
                 'member_id': stl.member_id.id,
                 'date': stl.settlement_date,
@@ -160,6 +181,13 @@ class PfSettlement(models.Model):
         for stl in self:
             if stl.transaction_id:
                 stl.transaction_id.unlink()
+            recovered = self.env['pf.transaction'].search([
+                ('member_id', '=', stl.member_id.id),
+                ('source_ref', '=', stl.name),
+                ('entry_type', '=', 'loan_repayment')])
+            loans = recovered.loan_id
+            recovered.unlink()
+            loans._refresh_state()
             if stl.member_id.settlement_id == stl:
                 stl.member_id.settlement_id = False
             if stl.member_id.state == 'settled':

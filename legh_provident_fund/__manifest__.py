@@ -36,6 +36,7 @@ Features
         'views/pf_transaction_views.xml',
         'views/pf_member_year_views.xml',
         'views/pf_withdrawal_views.xml',
+        'views/pf_loan_views.xml',
         'views/pf_settlement_scheme_views.xml',
         'views/pf_settlement_views.xml',
         'views/res_config_settings_views.xml',

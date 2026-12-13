@@ -270,8 +270,9 @@ class HrSalaryRule(models.Model):
                         self.name, self.code))
         else:  # python code
             try:
-                safe_eval(self.condition_python, localdict, mode='exec',
-                          nocopy=True)
+                # Odoo 19's safe_eval has no 'nocopy': it always writes the
+                # 'result' back into localdict.
+                safe_eval(self.condition_python, localdict, mode='exec')
                 return 'result' in localdict and localdict['result'] or False
             except:
                 raise UserError(

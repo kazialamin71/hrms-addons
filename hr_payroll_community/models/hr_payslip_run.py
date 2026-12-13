@@ -75,14 +75,23 @@ class HrPayslipRun(models.Model):
     SHEET_COLUMN_BY_CODE = {
         'BASIC': 'basic', 'CONSULT': 'basic',
         'HRA': 'house_rent', 'HR': 'house_rent', 'HRENT': 'house_rent',
+        'HRAMN': 'house_rent', 'MEDA': 'medical', 'ARRE': 'arrear',
+        'OTHERALL': 'others', 'PTD': 'income_tax', 'SAL ADV.': 'salary_advance',
+        'DEDUCTBASIC': 'basic_deduction', 'CPFL': 'cpf_loan',
+        'GROUPINS.': 'group_ins',
+        # Subtotal rules of the Regular Salary (REGSAL) structure.
+        'TALLOANCE': 'none', 'TDEDUCT': 'none', 'GROSS': 'none',
         'H_RENT': 'house_rent', 'HOUSE_RENT': 'house_rent',
         'MEDICAL': 'medical', 'MA': 'medical', 'MED': 'medical',
         'ARREAR': 'arrear', 'ARR': 'arrear',
         'DA': 'interim', 'IDA': 'interim', 'INTERIM': 'interim',
         'OTHER': 'others', 'OTHERS': 'others',
-        'PF': 'pf_employer', 'EPF': 'pf_employer', 'P_FUND': 'pf_employer',
-        'GINS': 'gins_employer', 'G_INS': 'gins_employer',
-        'CPF': 'cpf',
+        # PF is the "P. Fund (9)" company share, as in the Regular Salary
+        # structure; CPF (11) is both shares.
+        'PF': 'pf_employer', 'PF_ER': 'pf_employer',
+        'PF_EMPLOYER': 'pf_employer', 'P_FUND': 'pf_employer',
+        'GINS_ER': 'gins_employer', 'GINS': 'gins_employer',
+        'G_INS': 'gins_employer', 'CPF': 'cpf',
         'GROUP_INS': 'group_ins', 'GINS_DED': 'group_ins', 'INS': 'group_ins',
         'CPF_LOAN': 'cpf_loan', 'PF_LOAN': 'cpf_loan', 'LO': 'cpf_loan',
         'TAX': 'income_tax', 'ITAX': 'income_tax', 'INCOME_TAX': 'income_tax',
@@ -107,9 +116,15 @@ class HrPayslipRun(models.Model):
 
     def _get_sheet_column(self, rule):
         """Salary sheet column a salary rule is printed in, or False."""
-        if rule.sheet_column:
-            return rule.sheet_column if rule.sheet_column != 'none' else False
-        return self.SHEET_COLUMN_BY_CODE.get((rule.code or '').upper(), False)
+        column = self._get_sheet_column_raw(rule)
+        return column if column != 'none' else False
+
+    def _get_sheet_column_raw(self, rule):
+        """Like _get_sheet_column, but 'none' for rules deliberately kept
+        off the sheet (subtotals) and False for rules nobody placed."""
+        return (rule.sheet_column
+                or self.SHEET_COLUMN_BY_CODE.get((rule.code or '').upper(),
+                                                 False))
 
     def _get_salary_sheet_lines(self):
         """One dict per payslip of the batch with employee details and the
@@ -123,9 +138,15 @@ class HrPayslipRun(models.Model):
             employee = slip.employee_id
             amounts = dict.fromkeys(self.SHEET_AMOUNT_KEYS, 0.0)
             net_from_rule = None
+            unmapped = []
             for line in slip.line_ids:
-                column = self._get_sheet_column(line.salary_rule_id)
+                column = self._get_sheet_column_raw(line.salary_rule_id)
+                if column == 'none':
+                    continue
                 if not column:
+                    if (line.total and line.category_id.code
+                            not in ('GROSS', 'NET')):
+                        unmapped.append('%s (%s)' % (line.code, line.total))
                     continue
                 if column == 'net':
                     net_from_rule = (net_from_rule or 0.0) + line.total
@@ -140,8 +161,13 @@ class HrPayslipRun(models.Model):
             amounts['gross'] = amounts['basic'] + amounts['total_allowance']
             amounts['total_deduction'] = sum(
                 amounts[c] for c in self.SHEET_DEDUCTION_COLUMNS)
+            # Net = 8 + 9 + 10 - 19: the employer PF / G.Ins share is paid
+            # in and the full CPF (both shares) is deducted again.
+            sheet_net = (amounts['gross'] + amounts['pf_employer']
+                         + amounts['gins_employer']
+                         - amounts['total_deduction'])
             amounts['net'] = (net_from_rule if net_from_rule is not None
-                              else amounts['gross'] - amounts['total_deduction'])
+                              else sheet_net)
             version = slip.contract_id or employee.version_id
             bank = employee.primary_bank_account_id or employee.bank_account_ids[:1]
             result.append({
@@ -155,6 +181,10 @@ class HrPayslipRun(models.Model):
                 'designation': employee.job_title or employee.job_id.name or '',
                 'account_no': bank.acc_number or '',
                 'amounts': amounts,
+                # NET rule minus (8 + 9 + 10 - 19): not zero when a rule is
+                # missing from the sheet or sits in the wrong column.
+                'net_difference': amounts['net'] - sheet_net,
+                'unmapped': unmapped,
             })
         return result
 
