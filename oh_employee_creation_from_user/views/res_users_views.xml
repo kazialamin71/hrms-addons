@@ -7,8 +7,12 @@
         <field name="inherit_id" ref="base.view_users_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group[1]/field[@name='partner_id']" position="after">
-                <field name="employee_id" readonly="1" required="0"
-                   groups="base.group_no_one"/>
+                <!-- Only employees nobody uses yet; a new one is made with the
+                     "Create employee" button at the top. -->
+                <field name="employee_id" readonly="share"
+                       domain="[('user_id', '=', False)]"
+                       options="{'no_create': True}"
+                       groups="hr.group_hr_user"/>
             </xpath>
         </field>
     </record>

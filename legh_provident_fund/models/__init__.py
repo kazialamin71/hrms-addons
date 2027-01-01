@@ -4,6 +4,7 @@ from . import pf_settlement_scheme
 from . import pf_member
 from . import pf_transaction
 from . import pf_member_year
+from . import pf_member_history
 from . import pf_withdrawal
 from . import pf_loan
 from . import pf_settlement

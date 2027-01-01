@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+/odoo.conf
+/odoo*.conf
+.odoorc
+*.pem
+*.key
+
+# Odoo runtime data
+*.log
+*.pid
+/filestore/
+/sessions/
+.sessions/
+
+# Database dumps and backups (module .sql files stay trackable)
+*.dump
+*.sql.gz
+/*.sql
+/*.zip
+
+# Tests, coverage and linters
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / compiled assets
+node_modules/
+.sass-cache/
+*.css.map
+
+# IDEs and editors
+.vscode/
+.idea/
+*.sublime-workspace
+*.sw[op]
+*~
+
+# Temporary and merge leftovers
+*.tmp
+*.bak
+*.orig
+*.rej
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Claude Code personal settings
+.claude/settings.local.json

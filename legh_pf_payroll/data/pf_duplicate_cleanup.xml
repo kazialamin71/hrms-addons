@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Runs on every install/upgrade; harmless when there is nothing to do.
+         Where one month already holds PF entries from two payroll batches,
+         only the latest batch's entries keep counting. -->
+    <function model="pf.member" name="_pf_supersede_existing_duplicates"/>
+</odoo>

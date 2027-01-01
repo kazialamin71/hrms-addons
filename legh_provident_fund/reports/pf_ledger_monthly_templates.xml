@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- One fiscal year of one member, month by month. Needs ``year``. -->
+    <template id="pf_year_monthly_table">
+        <t t-set="member" t-value="year.member_id"/>
+        <t t-set="cur" t-value="member.currency_id"/>
+        <t t-set="rows" t-value="year.get_monthly_rows()"/>
+        <h5 class="mt-3">Fiscal Year <span t-field="year.fiscal_year_id"/></h5>
+        <style>
+            .pf-monthly { width: 100%; border-collapse: collapse; font-size: 12px; }
+            .pf-monthly th, .pf-monthly td { border: 1px solid #999; padding: 3px 5px; }
+            .pf-monthly thead th, .pf-monthly tfoot td { background: #eee; }
+        </style>
+        <table class="table table-sm table-bordered pf-monthly">
+            <thead>
+                <tr class="table-active">
+                    <th>Month</th>
+                    <th class="text-end">Basic</th>
+                    <th class="text-end">Emp. Cont.</th>
+                    <th class="text-end">Comp. Cont.</th>
+                    <th class="text-end">Total Cont.</th>
+                    <th class="text-end">Profit</th>
+                    <th class="text-end">Withdrawal</th>
+                    <th class="text-end">Balance</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="fst-italic">
+                    <td colspan="7">Opening Balance</td>
+                    <td class="text-end"><span t-esc="year.opening_balance"
+                        t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td/>
+                </tr>
+                <tr t-foreach="rows" t-as="r">
+                    <td><t t-esc="r['month']"/></td>
+                    <td class="text-end"><t t-if="r['basic']"><span t-esc="r['basic']" t-options='{"widget": "float", "precision": 2}'/></t></td>
+                    <td class="text-end"><t t-if="r['own']"><span t-esc="r['own']" t-options='{"widget": "float", "precision": 2}'/></t></td>
+                    <td class="text-end"><t t-if="r['employer']"><span t-esc="r['employer']" t-options='{"widget": "float", "precision": 2}'/></t></td>
+                    <td class="text-end"><t t-if="r['total']"><span t-esc="r['total']" t-options='{"widget": "float", "precision": 2}'/></t></td>
+                    <td class="text-end"><t t-if="r['profit']"><span t-esc="r['profit']" t-options='{"widget": "float", "precision": 2}'/></t></td>
+                    <td class="text-end"><t t-if="r['withdrawal']"><span t-esc="r['withdrawal']" t-options='{"widget": "float", "precision": 2}'/></t></td>
+                    <td class="text-end"><span t-esc="r['balance']" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td><t t-esc="r['remarks']"/></td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="fw-bold">
+                    <td>Total</td>
+                    <td class="text-end"><span t-esc="sum(r['basic'] for r in rows)" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td class="text-end"><span t-esc="year.own_contribution" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td class="text-end"><span t-esc="year.employer_contribution" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td class="text-end"><span t-esc="year.own_contribution + year.employer_contribution" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td class="text-end"><span t-esc="year.profit" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td class="text-end"><span t-esc="year.withdrawal" t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td class="text-end"><span t-esc="year.closing_balance"
+                        t-options='{"widget": "float", "precision": 2}'/></td>
+                    <td>Closing Balance</td>
+                </tr>
+            </tfoot>
+        </table>
+    </template>
+
+    <template id="pf_member_monthly_header">
+        <h3 class="text-center">Provident Fund Ledger - Monthly Detail</h3>
+        <table class="table table-sm table-borderless mb-1">
+            <tr>
+                <td><strong>Member Code:</strong> <span t-field="member.member_code"/></td>
+                <td><strong>Name:</strong> <span t-field="member.name"/></td>
+            </tr>
+            <tr>
+                <td><strong>Designation:</strong> <span t-field="member.designation"/></td>
+                <td><strong>Department:</strong> <span t-field="member.department"/></td>
+            </tr>
+        </table>
+    </template>
+
+    <template id="report_pf_year_monthly">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="year">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-set="member" t-value="year.member_id"/>
+                        <t t-call="legh_provident_fund.pf_member_monthly_header"/>
+                        <t t-call="legh_provident_fund.pf_year_monthly_table"/>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_pf_member_monthly">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="member">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <t t-call="legh_provident_fund.pf_member_monthly_header"/>
+                        <t t-foreach="member.year_ids.sorted(lambda y: y.fiscal_year_id.date_start)" t-as="year">
+                            <div style="page-break-inside: avoid;">
+                                <t t-call="legh_provident_fund.pf_year_monthly_table"/>
+                            </div>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

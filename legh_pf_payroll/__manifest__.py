@@ -28,6 +28,7 @@ Links the Provident Fund application to payroll and accounting:
         'views/pf_member_views.xml',
         'views/pf_payout_views.xml',
         'views/hr_employee_views.xml',
+        'data/pf_duplicate_cleanup.xml',
     ],
     'installable': True,
     'application': False,

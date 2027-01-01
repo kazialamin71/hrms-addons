@@ -93,7 +93,8 @@ class PfSettlement(models.Model):
             # the settlement's own zeroing entry must not corrupt the snapshot.
             prior_wd = sum(member.transaction_ids.filtered(
                 lambda t: t.state == 'posted'
-                and t.entry_type == 'withdrawal').mapped('withdrawal_amount'))
+                and t.entry_type in ('withdrawal', 'opening')).mapped(
+                    'withdrawal_amount'))
             stl.own_total = member.total_own
             stl.employer_total = member.total_employer
             stl.profit_total = member.total_profit

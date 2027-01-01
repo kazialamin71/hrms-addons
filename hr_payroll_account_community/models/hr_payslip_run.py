@@ -39,11 +39,16 @@ class HrPayslipRun(models.Model):
                                      'account.journal'].search(
                                      [('type', '=', 'general')],
                                      limit=1))
+    payment_journal_id = fields.Many2one(
+        'account.journal', string='Paid From',
+        domain="[('type', 'in', ('bank', 'cash'))]",
+        help="Bank or cash journal the net salary is paid from; its account "
+             "is credited with the net salary.")
     net_account_id = fields.Many2one(
-        'account.account', string='Net Salary Account',
+        'account.account', string='Bank / Cash Account',
         compute='_compute_net_account_id', store=True, readonly=False,
-        help="Account the net salary is paid from (credited), e.g. the "
-             "bank account. Defaults to the salary journal's account.")
+        help="Account credited with the net salary (the bank or cash "
+             "account). Filled from 'Paid From'; can be changed.")
     voucher_date = fields.Date(
         string='Voucher Date',
         help="Date of the salary voucher; the batch end date when empty.")
@@ -52,10 +57,13 @@ class HrPayslipRun(models.Model):
     move_state = fields.Selection(related='move_id.state',
                                   string='Voucher Status')
 
-    @api.depends('journal_id')
+    @api.depends('payment_journal_id', 'journal_id')
     def _compute_net_account_id(self):
         for run in self:
-            run.net_account_id = run.journal_id.default_account_id
+            run.net_account_id = (
+                run.payment_journal_id.default_account_id
+                or run.journal_id.default_account_id
+                or run.net_account_id)
 
     def _get_voucher_ref(self):
         self.ensure_one()
@@ -108,7 +116,8 @@ class HrPayslipRun(models.Model):
                 "Configuration > Salary Voucher Accounts:\n%s",
                 '\n'.join('- %s' % m for m in missing)))
         if not self.net_account_id:
-            raise UserError(_("Set the Net Salary Account on batch %s.",
+            raise UserError(_("Choose 'Paid From' (the bank or cash the "
+                              "salary is paid from) on batch %s.",
                               self.name))
         # account -> [debit, credit]
         by_account = {}
