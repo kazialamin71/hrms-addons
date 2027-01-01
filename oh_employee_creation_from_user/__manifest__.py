@@ -24,9 +24,9 @@
     'name': 'Open HRMS Employees From User',
     'version': '19.0.1.0.0',
     'category': 'Human Resources',
-    'summary': 'Automatically creates employee while creating user',
-    'description': "This module facilitates the automatic creation of "
-                   "employee records when users are being created.",
+    'summary': 'Select the employee of a user on the user form',
+    'description': "Adds the related employee to the user form, to select an "
+                   "existing employee for the login.",
     'author': 'Cybrosys Techno Solutions, Open HRMS',
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',

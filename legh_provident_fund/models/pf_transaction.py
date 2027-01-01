@@ -42,14 +42,24 @@ class PfTransaction(models.Model):
     loan_id = fields.Many2one('pf.loan', string='Loan', index=True,
                               ondelete='cascade')
 
+    history_id = fields.Many2one(
+        'pf.member.history', string='Previous Year Line', index=True,
+        ondelete='cascade', readonly=True,
+        help='Set on entries generated from a previous-year sheet line.')
     source_ref = fields.Char(
         string='Source Reference', copy=False,
         help='Payslip batch / import batch reference, used to avoid '
              'duplicate imports.')
     description = fields.Char()
     state = fields.Selection(
-        [('draft', 'Draft'), ('posted', 'Posted')],
-        default='posted', required=True)
+        [('draft', 'Draft'), ('posted', 'Posted'),
+         ('superseded', 'Superseded')],
+        default='posted', required=True,
+        help='Superseded: replaced by a later payroll batch of the same '
+             'month; kept for history but not counted in any balance.')
+    superseded_by_ref = fields.Char(
+        string='Replaced By', copy=False, readonly=True,
+        help='Source reference of the entry that replaced this one.')
 
     currency_id = fields.Many2one(related='member_id.currency_id')
     company_id = fields.Many2one(related='member_id.company_id', store=True)

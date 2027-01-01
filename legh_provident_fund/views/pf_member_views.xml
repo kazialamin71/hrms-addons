@@ -83,6 +83,9 @@
                             <field name="opening_date"/>
                             <field name="opening_balance_own"/>
                             <field name="opening_balance_employer"/>
+                            <field name="opening_balance_profit"/>
+                            <field name="opening_withdrawal"/>
+                            <field name="opening_balance_total"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>
                         </group>
                     </group>
@@ -100,6 +103,27 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Previous Years (from sheet)" name="history">
+                            <p class="text-muted">
+                                One line per year from the old PF sheet (Year 2025 = 2025-2026).
+                                Opening and Closing are worked out: compare them with the sheet.
+                                The Opening fields above hold only the balance before the first year here.
+                            </p>
+                            <field name="history_ids"
+                                   readonly="state not in ('draft', 'active')">
+                                <list editable="bottom">
+                                    <field name="year_start" options="{'format': false}"/>
+                                    <field name="fiscal_year_id" readonly="1"/>
+                                    <field name="opening_balance"/>
+                                    <field name="own_contribution" sum="Total"/>
+                                    <field name="employer_contribution" sum="Total"/>
+                                    <field name="profit" sum="Total"/>
+                                    <field name="withdrawal" sum="Total" optional="hide"/>
+                                    <field name="closing_balance"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Yearly Ledger" name="ledger">
                             <field name="year_ids" readonly="1">
                                 <list>
@@ -116,7 +140,7 @@
                         </page>
                         <page string="Transactions" name="transactions">
                             <field name="transaction_ids">
-                                <list>
+                                <list decoration-muted="state == 'superseded'">
                                     <field name="date"/>
                                     <field name="entry_type"/>
                                     <field name="basic_salary"/>
@@ -125,6 +149,7 @@
                                     <field name="profit_amount"/>
                                     <field name="withdrawal_amount"/>
                                     <field name="description"/>
+                                    <field name="state" optional="show"/>
                                     <field name="currency_id" column_invisible="1"/>
                                 </list>
                             </field>
@@ -159,6 +184,54 @@
         </field>
     </record>
 
+    <record id="view_pf_member_history_list" model="ir.ui.view">
+        <field name="name">pf.member.history.list</field>
+        <field name="model">pf.member.history</field>
+        <field name="arch" type="xml">
+            <list string="Previous Years" editable="bottom">
+                <field name="member_id"/>
+                <field name="member_code" optional="show"/>
+                <field name="year_start" options="{'format': false}"/>
+                <field name="fiscal_year_id" readonly="1"/>
+                <field name="opening_balance"/>
+                <field name="own_contribution" sum="Total"/>
+                <field name="employer_contribution" sum="Total"/>
+                <field name="profit" sum="Total"/>
+                <field name="withdrawal" sum="Total" optional="hide"/>
+                <field name="closing_balance"/>
+                <field name="currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pf_member_history_search" model="ir.ui.view">
+        <field name="name">pf.member.history.search</field>
+        <field name="model">pf.member.history</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="member_id"/>
+                <field name="member_code"/>
+                <field name="year_start"/>
+                <group>
+                    <filter name="group_member" string="Member"
+                            context="{'group_by': 'member_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pf_member_history" model="ir.actions.act_window">
+        <field name="name">Previous Years (from sheet)</field>
+        <field name="res_model">pf.member.history</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_member': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enter or import the old PF sheet</p>
+            <p>One line per member per year: Member, Year (2025 for 2025-2026),
+               Emp. Cont., Comp. Cont., Profit. Use Import to load it from Excel.</p>
+        </field>
+    </record>
+
     <record id="action_pf_member" model="ir.actions.act_window">
         <field name="name">PF Members</field>
         <field name="res_model">pf.member</field>
@@ -168,5 +241,15 @@
             <p class="o_view_nocontent_smiling_face">Create a PF member</p>
             <p>Each member is a provident-fund account identified by a unique code.</p>
         </field>
+    </record>
+
+    <record id="action_pf_member_activate" model="ir.actions.server">
+        <field name="name">Activate (post opening balance)</field>
+        <field name="model_id" ref="model_pf_member"/>
+        <field name="binding_model_id" ref="model_pf_member"/>
+        <field name="binding_view_types">list</field>
+        <field name="group_ids" eval="[(4, ref('group_pf_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.filtered(lambda m: m.state == 'draft').action_activate()</field>
     </record>
 </odoo>

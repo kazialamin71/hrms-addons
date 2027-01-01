@@ -20,27 +20,44 @@
 #    If not, see <http://www.gnu.org/licenses/>.
 #
 #############################################################################
-from odoo import api, fields, models
+from odoo import _, fields, models
+from odoo.exceptions import ValidationError
 
 
 class ResUsers(models.Model):
-    """ Inherited class of res user to override the create function"""
+    """The employee behind a login is chosen by hand on the user form.
+
+    This module used to create an employee for every new user. Odoo already
+    links the user when it is made from an employee, so that second employee
+    broke "one employee per user and company"; everywhere else it left a
+    duplicate of an employee who was already on file.
+
+    To make a new employee for a user, use Odoo's "Create employee" button.
+    """
     _inherit = 'res.users'
 
-    employee_id = fields.Many2one('hr.employee',
-                                  string='Related Employee',
-                                  ondelete='restrict', auto_join=True,
-                                  help='Related employee based on the'
-                                       ' data of the user')
+    # Computed by hr from the employee's own "Related User"; the inverse makes
+    # it selectable here too.
+    employee_id = fields.Many2one(
+        string='Related Employee', readonly=False,
+        inverse='_inverse_employee_id',
+        help='The employee who uses this login. Pick an existing one, or save '
+             'the user and press "Create employee".')
 
-    @api.model_create_multi
-    def create(self, vals):
-        """Overrides the default 'create' method to create an employee record
-        when a new user is created."""
-        result = super(ResUsers, self).create(vals)
-        result['employee_id'] = self.env['hr.employee'].sudo().create({
-            'name': result['name'],
-            'user_id': result['id'],
-            'private_street': result['partner_id'].id
-        })
-        return result
+    def _inverse_employee_id(self):
+        Employee = self.env['hr.employee'].sudo()
+        chosen = {user: user.employee_id for user in self}
+        for user, employee in chosen.items():
+            employee = employee.sudo()
+            current = Employee.with_context(active_test=False).search([
+                ('user_id', '=', user.id),
+                ('company_id', '=', (employee.company_id or self.env.company).id)])
+            if employee and employee.user_id and employee.user_id != user:
+                raise ValidationError(_(
+                    "%(employee)s is already linked to the user %(login)s.",
+                    employee=employee.name, login=employee.user_id.login))
+            # The old link goes first: a user has one employee per company.
+            (current - employee).write({'user_id': False})
+            Employee.flush_model(['user_id'])
+            if employee and employee.user_id != user:
+                employee.write({'user_id': user.id})

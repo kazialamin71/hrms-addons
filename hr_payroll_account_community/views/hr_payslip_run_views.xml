@@ -33,7 +33,10 @@
         <field name="arch" type="xml">
             <field name="credit_note" position="before">
                 <field name="journal_id" readonly="move_id"/>
-                <field name="net_account_id" readonly="move_id"/>
+                <field name="payment_journal_id" readonly="move_id"
+                       options="{'no_create': True}"/>
+                <field name="net_account_id" readonly="move_id"
+                       options="{'no_create': True}"/>
                 <field name="voucher_date" readonly="move_id"
                        placeholder="Batch end date"/>
                 <field name="move_id" invisible="not move_id"/>

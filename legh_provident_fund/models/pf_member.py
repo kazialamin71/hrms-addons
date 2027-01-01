@@ -49,6 +49,22 @@ class PfMember(models.Model):
         help='Date the opening balances are stated as of.')
     opening_balance_own = fields.Monetary(string='Opening Own Balance')
     opening_balance_employer = fields.Monetary(string='Opening Employer Balance')
+    opening_balance_profit = fields.Monetary(
+        string='Opening Profit',
+        help='All profit credited up to the opening date (kept apart from '
+             'the contributions because settlement schemes pay profit at '
+             'their own percentage).')
+    opening_withdrawal = fields.Monetary(
+        string='Withdrawn Before Opening',
+        help='Permanent withdrawals already paid out before the opening '
+             'date. Leave 0 if the own / employer amounts are already net '
+             'of them.')
+    opening_balance_total = fields.Monetary(
+        string='Balance per Sheet',
+        compute='_compute_opening_balance_total',
+        help='Opening Own + Employer + Profit - Withdrawn, plus all Previous '
+             'Years lines. Must equal the last closing balance of the old '
+             'PF sheet.')
 
     currency_id = fields.Many2one(
         'res.currency', default=lambda self: self.env.company.currency_id)
@@ -57,6 +73,10 @@ class PfMember(models.Model):
 
     transaction_ids = fields.One2many('pf.transaction', 'member_id')
     year_ids = fields.One2many('pf.member.year', 'member_id')
+    history_ids = fields.One2many(
+        'pf.member.history', 'member_id', string='Previous Years',
+        help='Year-by-year figures from the old PF sheet. They are posted to '
+             'the ledger so each past year shows its own row.')
     withdrawal_ids = fields.One2many('pf.withdrawal', 'member_id')
     loan_ids = fields.One2many('pf.loan', 'member_id')
     loan_count = fields.Integer(compute='_compute_counts')
@@ -160,35 +180,106 @@ class PfMember(models.Model):
                     'pf.member') or 'New'
         return super().create(vals_list)
 
+    _OPENING_FIELDS = ('opening_date', 'opening_balance_own',
+                       'opening_balance_employer', 'opening_balance_profit',
+                       'opening_withdrawal')
+
+    def write(self, vals):
+        res = super().write(vals)
+        if any(f in vals for f in self._OPENING_FIELDS):
+            # Opening entered/corrected after activation: keep the ledger in
+            # step instead of waiting for a re-activation.
+            for member in self.filtered(lambda m: m.state == 'active'):
+                member._create_opening_transaction()
+                member._rebuild_years()
+        return res
+
+    @api.depends('opening_balance_own', 'opening_balance_employer',
+                 'opening_balance_profit', 'opening_withdrawal',
+                 'history_ids.own_contribution',
+                 'history_ids.employer_contribution',
+                 'history_ids.profit', 'history_ids.withdrawal')
+    def _compute_opening_balance_total(self):
+        """Opening fields plus every previous-year line: must equal the
+        last closing balance on the old sheet."""
+        for member in self:
+            history = member.history_ids
+            member.opening_balance_total = (
+                member.opening_balance_own + member.opening_balance_employer
+                + member.opening_balance_profit - member.opening_withdrawal
+                + sum(history.mapped('own_contribution'))
+                + sum(history.mapped('employer_contribution'))
+                + sum(history.mapped('profit'))
+                - sum(history.mapped('withdrawal')))
+
     def action_activate(self):
         for member in self:
             if member.state != 'draft':
                 continue
             member._create_opening_transaction()
             member.state = 'active'
+            member._sync_history_ledger()
             member._rebuild_years()
         return True
+
+    def _sync_history_ledger(self):
+        """Re-post the previous-year sheet lines as ledger transactions."""
+        Txn = self.env['pf.transaction']
+        today = fields.Date.context_today(self)
+        for member in self.filtered(lambda m: m.state == 'active'):
+            member.transaction_ids.filtered('history_id').unlink()
+            vals = []
+            for line in member.history_ids.sorted('year_start'):
+                fy = line.fiscal_year_id
+                if fy.state == 'open' and fy.date_end < today:
+                    # The sheet already gave this year's profit: close the
+                    # year so a profit run cannot add it a second time.
+                    fy.state = 'closed'
+                vals += line._ledger_transaction_vals()
+            Txn.create(vals)
+            # The opening entry is the balance before the first sheet year.
+            member._create_opening_transaction()
+            member._rebuild_years()
 
     def _create_opening_transaction(self):
         """Materialise the opening balances as a single ``opening`` entry."""
         self.ensure_one()
-        if not (self.opening_balance_own or self.opening_balance_employer):
-            return
         Txn = self.env['pf.transaction']
-        if Txn.search_count([
-            ('member_id', '=', self.id), ('entry_type', '=', 'opening')]):
-            return
+        existing = Txn.search([
+            ('member_id', '=', self.id), ('entry_type', '=', 'opening')])
         date = (self.opening_date or self.pf_start_date
                 or self.date_of_joining or fields.Date.context_today(self))
-        Txn.create({
-            'member_id': self.id,
+        if self.history_ids:
+            # Balance brought into the first year typed from the old sheet.
+            date = min(self.history_ids.mapped('fiscal_year_id.date_start'))
+        if not (self.opening_balance_own or self.opening_balance_employer
+                or self.opening_balance_profit or self.opening_withdrawal):
+            # Opening cleared after Reset to Draft: drop the old entry.
+            existing.unlink()
+            return
+        if existing:
+            # Re-activated after Reset to Draft: keep the ledger in step with
+            # the corrected opening balance instead of the first one.
+            existing[1:].unlink()
+            existing[:1].write(self._opening_transaction_amounts(date))
+            return
+        Txn.create(dict(
+            self._opening_transaction_amounts(date),
+            member_id=self.id,
+            entry_type='opening',
+            description='Opening balance',
+            source_ref='OPENING',
+        ))
+
+    def _opening_transaction_amounts(self, date):
+        self.ensure_one()
+        return {
             'date': date,
-            'entry_type': 'opening',
             'own_amount': self.opening_balance_own,
             'employer_amount': self.opening_balance_employer,
-            'description': 'Opening balance',
-            'source_ref': 'OPENING',
-        })
+            'profit_amount': self.opening_balance_profit,
+            'withdrawal_amount': self.opening_withdrawal,
+        }
 
     def action_set_left(self):
         self.write({'state': 'left'})

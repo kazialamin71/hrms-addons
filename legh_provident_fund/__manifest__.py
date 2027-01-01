@@ -42,6 +42,7 @@ Features
         'views/res_config_settings_views.xml',
         'reports/pf_report_actions.xml',
         'reports/pf_ledger_report_templates.xml',
+        'reports/pf_ledger_monthly_templates.xml',
         'reports/pf_settlement_report_templates.xml',
         'views/pf_menus.xml',
     ],

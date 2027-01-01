@@ -26,6 +26,23 @@ class HrPayslipRun(models.Model):
         currency = self.env.company.currency_id
         for run in self:
             lines = run._get_salary_sheet_lines()
+            # Payroll closed again for this month: the latest batch wins.
+            # Done before the checks so a loan installment the older batch
+            # already took does not block this one.
+            superseded = self.env['pf.transaction']
+            for line in lines:
+                a = line['amounts']
+                member = line['slip'].employee_id.sudo().pf_member_ids[:1]
+                if not member:
+                    continue
+                types = []
+                if not currency.is_zero(a['cpf']):
+                    types.append('contribution')
+                if not currency.is_zero(a['cpf_loan']):
+                    types.append('loan_repayment')
+                if types:
+                    superseded |= member._pf_supersede_month(
+                        run.date_end, self._pf_source_ref(line['slip']), types)
             problems = []
             for line in lines:
                 a = line['amounts']
@@ -85,6 +102,7 @@ class HrPayslipRun(models.Model):
                               period=period, batch=run.name))
                         remaining -= part
                     members |= member
+            members |= superseded.member_id
             members._rebuild_years()
 
     def _remove_pf_from_payroll(self):
@@ -103,6 +121,12 @@ class HrPayslipRun(models.Model):
             raise UserError(_(
                 "A member of this batch is already settled; the batch's PF "
                 "entries cannot be removed."))
+        months = {(t.member_id, t.date, t.entry_type) for t in txns
+                  if t.state == 'posted'}
         txns.unlink()
         loans._refresh_state()
+        # If this batch had replaced an earlier batch of the same month,
+        # the earlier batch's entries count again.
+        for member, date, entry_type in months:
+            member._pf_restore_month(date, [entry_type])
         members._rebuild_years()

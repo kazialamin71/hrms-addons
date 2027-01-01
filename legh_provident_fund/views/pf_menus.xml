@@ -14,7 +14,10 @@
     <menuitem id="menu_pf_import" name="Import Contributions"
               parent="menu_pf_operations" action="action_pf_contribution_import"
               sequence="20"/>
-    <menuitem id="menu_pf_withdrawals" name="Withdrawals"
+    <menuitem id="menu_pf_member_history" name="Previous Years (Opening)"
+              parent="menu_pf_operations" action="action_pf_member_history"
+              groups="group_pf_manager" sequence="5"/>
+    <menuitem id="menu_pf_withdrawals" name="Withdrawals / Emergency Payout"
               parent="menu_pf_operations" action="action_pf_withdrawal"
               sequence="30"/>
     <menuitem id="menu_pf_loans" name="PF Loans"

@@ -32,6 +32,55 @@
         </field>
     </record>
 
+    <record id="view_pf_member_year_form" model="ir.ui.view">
+        <field name="name">pf.member.year.form</field>
+        <field name="model">pf.member.year</field>
+        <field name="arch" type="xml">
+            <form string="PF Ledger - Year Detail" create="false" edit="false">
+                <header>
+                    <button name="action_print_monthly" type="object"
+                            string="Print Monthly Ledger" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="member_id" readonly="1"/></h1>
+                        <h2><field name="fiscal_year_id" readonly="1"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="member_code"/>
+                            <field name="designation"/>
+                            <field name="opening_balance"/>
+                        </group>
+                        <group>
+                            <field name="own_contribution"/>
+                            <field name="employer_contribution"/>
+                            <field name="profit"/>
+                            <field name="withdrawal"/>
+                            <field name="closing_balance"/>
+                        </group>
+                    </group>
+                    <separator string="Entries of the Year (month by month)"/>
+                    <field name="transaction_ids" readonly="1">
+                        <list default_order="date">
+                            <field name="date"/>
+                            <field name="entry_type"/>
+                            <field name="basic_salary" sum="Total"/>
+                            <field name="own_amount" string="Emp. Cont." sum="Total"/>
+                            <field name="employer_amount" string="Comp. Cont." sum="Total"/>
+                            <field name="profit_amount" sum="Total"/>
+                            <field name="withdrawal_amount" sum="Total"/>
+                            <field name="source_ref" optional="show"/>
+                            <field name="description" optional="show"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                    <field name="currency_id" invisible="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
     <record id="view_pf_member_year_search" model="ir.ui.view">
         <field name="name">pf.member.year.search</field>
         <field name="model">pf.member.year</field>
@@ -53,7 +102,7 @@
     <record id="action_pf_member_year" model="ir.actions.act_window">
         <field name="name">Yearly Ledger</field>
         <field name="res_model">pf.member.year</field>
-        <field name="view_mode">list,pivot</field>
+        <field name="view_mode">list,form,pivot</field>
         <field name="context">{'search_default_group_member': 1}</field>
     </record>
 </odoo>
